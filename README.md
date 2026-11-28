@@ -18,7 +18,7 @@ you hit Next. No scoring, no tracking, no accounts.
 | Become | 30 × 206 | Body part + object, said four ways |
 | Prologue | 203 | A fake play title, opening cues, + 10 references |
 | Rhyme | 624 | A word to rhyme against |
-| Scheme | 12 | A rhyme scheme, worked example, 4 words |
+| Practice | 12 | A rhyme scheme, worked example, 4 words |
 | Scenes | 150 | A scene to perform + 10 themed words |
 | Characters | 201 | A character + comedic angle + 10 words |
 | World | 70 / 1,400 | A world to step into + 20 references |
