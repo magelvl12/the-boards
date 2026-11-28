@@ -110,6 +110,7 @@
     <button class="tab" data-tab="scenes">Scenes</button>
     <button class="tab" data-tab="characters">Characters</button>
     <button class="tab" data-tab="world">World</button>
+    <button class="tab" data-tab="myth">Myth</button>
     <button class="tab" data-tab="vocab">Vocab</button>
     <button class="tab" data-tab="plots">Plots</button>
     <button class="tab" data-tab="names">Names</button>
@@ -134,7 +135,8 @@
 
   <section id="praisecurse">
     <p class="blurb">You're charged to praise or curse — a soul, or an object at hand — using a given subject. Make it soar, or make it sting.</p>
-    <div class="card charge"><div class="eyebrow">Your charge</div><p class="prompt" id="pcPrompt">—</p><div class="using" id="pcUsing"></div></div>
+    <div class="card charge"><div class="eyebrow">Your charge</div><p class="prompt" id="pcPrompt">—</p><div class="using" id="pcUsing"></div><div class="def" id="pcWords" style="display:none;max-width:600px"></div></div>
+    <div class="flowctl"><button id="pcWordsBtn">Rolodex: Get 10 words</button></div>
     <button class="next" data-next="praisecurse">Next charge ↻</button>
     <div class="add"><input id="praisecurseAdd" placeholder="Add a name to the pool… (a friend, a foe, anyone)" /><button data-add="praisecurse">Add</button></div>
     <p class="added" id="praisecurseAdded"></p>
@@ -218,6 +220,15 @@
       <div class="def" id="worldRefs" style="max-width:620px"></div>
     </div>
     <button class="next" data-next="world">Next world ↻</button>
+  </section>
+
+  <section id="myth">
+    <p class="blurb">Gods, monsters and the old stories. The rolodex gives you the ten things the audience already half-remembers.</p>
+    <div class="card"><div class="eyebrow">The myth</div><p class="prompt" id="mythPrompt">—</p><div class="def" id="mythWords" style="display:none;max-width:620px"></div></div>
+    <div class="flowctl"><button id="mythWordsBtn">Rolodex: Get 10 words</button></div>
+    <button class="next" data-next="myth">Next myth ↻</button>
+    <div class="add"><input id="mythAdd" placeholder="Add your own myth or creature…" /><button data-add="myth">Add</button></div>
+    <p class="added" id="mythAdded"></p>
   </section>
 
   <section id="vocab">
@@ -1020,6 +1031,165 @@ var CONCEIT_OBJECTS = [
   {s:"a cornerstone", v:["begins","aligns","bears","is inscribed","sets","the date","the corner","the level","the stone","the building"]}
 ];
 
+var MYTH = [
+  {s:"Zeus", v:["the thunderbolt","Olympus","the eagle","the swan","Hera","the aegis","the oak","the throne","the affairs","the king of gods"]},
+  {s:"Hera", v:["the peacock","the jealousy","the marriage","the crown","the cow","the vengeance","the queen","Argus","the wedding","the grudge"]},
+  {s:"Poseidon", v:["the trident","the sea","the horse","the earthquake","the storm","the brother","the depths","the tide","the wrath","the shipwreck"]},
+  {s:"Hades", v:["the underworld","Cerberus","the helm of darkness","Persephone","the Styx","the pomegranate","the shades","the riches","the gate","the ferryman"]},
+  {s:"Athena", v:["the owl","the aegis","the olive tree","the helmet","wisdom","the loom","the shield","the strategy","the birth from the head","the virgin"]},
+  {s:"Apollo", v:["the lyre","the sun","the arrow","the oracle","Delphi","the laurel","the chariot","the prophecy","the plague","the twin"]},
+  {s:"Artemis", v:["the bow","the moon","the hunt","the hind","the hounds","the wilderness","the virgin","the grove","Actaeon","the twin"]},
+  {s:"Ares", v:["the spear","the war","the bloodlust","the chariot","the helmet","the vulture","the rage","the battlefield","the dogs","the disgrace"]},
+  {s:"Aphrodite", v:["the foam","the shell","the dove","the girdle","the apple","the beauty","the mirror","the roses","the affair","the myrtle"]},
+  {s:"Hephaestus", v:["the forge","the anvil","the limp","the automatons","the volcano","the hammer","the net","the armor","the fall","the craft"]},
+  {s:"Hermes", v:["the winged sandals","the caduceus","the messenger","the thief","the lyre","the crossroads","the trickster","the guide of souls","the speed","the cap"]},
+  {s:"Demeter", v:["the harvest","the sheaf","the grain","the daughter","the famine","the seasons","the torch","the sickle","the mourning","the fields"]},
+  {s:"Persephone", v:["the pomegranate","the underworld","the spring","the abduction","the six seeds","the mother","the queen","the narcissus","the return","the descent"]},
+  {s:"Dionysus", v:["the vine","the thyrsus","the wine","the madness","the leopard","the revel","the mask","the theatre","the maenads","the ivy"]},
+  {s:"Hestia", v:["the hearth","the flame","the home","the virgin","the first offering","the ember","the sanctuary","the quiet","the household","the keeping"]},
+  {s:"Prometheus", v:["the fire","the theft","the liver","the eagle","the rock","the chain","the gift","the foresight","the sacrifice","the defiance"]},
+  {s:"Pandora", v:["the box","the jar","the lid","hope","the curiosity","the gift","the evils","the opening","the first woman","the release"]},
+  {s:"Atlas", v:["the sky","the shoulders","the burden","the Titan","the globe","the mountains","the punishment","the garden","the weight","the standing"]},
+  {s:"Icarus", v:["the wax","the wings","the sun","the sea","the father","the labyrinth","the flight","the falling","the warning","the feathers"]},
+  {s:"Daedalus", v:["the labyrinth","the wings","the craftsman","the son","the maze","the invention","the wax","the escape","the grief","Crete"]},
+  {s:"Sisyphus", v:["the boulder","the hill","the summit","the rolling","the repetition","eternity","the trick","the cheat of death","the slope","the futility"]},
+  {s:"Tantalus", v:["the water","the fruit","the thirst","the branch","the receding","the hunger","the punishment","the feast","the reach","the just out of grasp"]},
+  {s:"Narcissus", v:["the pool","the reflection","the beauty","the flower","the gaze","the wasting","Echo","the spurning","the water","the self"]},
+  {s:"Echo", v:["the repetition","the voice","the curse","the nymph","Narcissus","the cave","the fading","the last words","the silence","the longing"]},
+  {s:"Orpheus", v:["the lyre","the underworld","the backward glance","Eurydice","the song","the stones","the ascent","the loss","the charm","the Maenads"]},
+  {s:"Eurydice", v:["the snake","the shade","the ascent","the glance","the second death","the underworld","the bride","the return","the shadow","the following"]},
+  {s:"Medusa", v:["the snakes","the stone gaze","the mirror shield","Perseus","the head","the Gorgon","the reflection","the sisters","the blood","the curse"]},
+  {s:"Perseus", v:["the mirrored shield","the winged sandals","the head","the sickle","Medusa","the sea monster","Andromeda","the cap of invisibility","the bag","the hero"]},
+  {s:"Theseus", v:["the thread","the labyrinth","the Minotaur","the black sails","Ariadne","the sword","the maze","Crete","the father","the forgetting"]},
+  {s:"Ariadne", v:["the thread","the labyrinth","the ball of yarn","the abandonment","Naxos","the crown","the love","the betrayal","the unwinding","the way out"]},
+  {s:"The Minotaur", v:["the labyrinth","the horns","the tribute","the maze","the bull","the fourteen youths","the mother","the roar","the center","the thread"]},
+  {s:"Heracles", v:["the twelve labors","the lion skin","the club","the Hydra","the stables","the strength","the madness","the apples","the belt","the pyre"]},
+  {s:"The Hydra", v:["the heads","the two for one","the fire","the swamp","Lerna","the poison","the regrowth","the stump","the neck","the immortal head"]},
+  {s:"Achilles", v:["the heel","the armor","the rage","Patroclus","the tent","Troy","the spear","the chariot","the shield","the prophecy"]},
+  {s:"Odysseus", v:["the wooden horse","the ten years","Ithaca","the cunning","the cyclops","the mast","Penelope","the sirens","the bow","the long way home"]},
+  {s:"Penelope", v:["the loom","the shroud","the unweaving","the suitors","the twenty years","the bow","the bed","the waiting","the test","the faithfulness"]},
+  {s:"The Trojan Horse", v:["the belly","the gift","the gates","the soldiers","the night","the wheels","Troy","the ruse","the beware","the walls"]},
+  {s:"Helen of Troy", v:["the face","the thousand ships","the abduction","the beauty","Paris","the walls","the war","Sparta","the blame","the return"]},
+  {s:"Cassandra", v:["the prophecy","the disbelief","the curse","Troy","the warning","the truth","the gift","the ignoring","the fall","the madness"]},
+  {s:"The Sirens", v:["the song","the rocks","the wax","the mast","the sailors","the wreck","the shore","the voices","the lure","the bones"]},
+  {s:"Charybdis and Scylla", v:["the whirlpool","the six heads","the strait","the rock","the hard place","the swallowing","the passage","the choice","the sailors","the narrows"]},
+  {s:"The Cyclops", v:["the single eye","the cave","the sheep","the stake","Nobody","the boulder","the club","the flock","the blinding","the giant"]},
+  {s:"Circe", v:["the pigs","the potion","the island","the wand","the enchantress","the herbs","the transformation","the loom","the year","the warning"]},
+  {s:"The Fates", v:["the thread","the spindle","the shears","the three sisters","the length","the cutting","the measure","the loom","the destiny","the inevitable"]},
+  {s:"The Furies", v:["the vengeance","the snakes","the pursuit","the guilt","the scourge","the blood","the wings","the hounding","the oath","the unresting"]},
+  {s:"Chiron", v:["the centaur","the tutor","the wound","the healing","the cave","the bow","the immortality","the mentor","the herbs","the sacrifice"]},
+  {s:"The Phoenix", v:["the ashes","the flame","the rebirth","the cycle","the nest","the five hundred years","the ember","the rising","the tail","the renewal"]},
+  {s:"Pegasus", v:["the wings","the hoof","the spring","the flight","the bridle","Bellerophon","the stable","the mane","the gallop","the constellation"]},
+  {s:"The Chimera", v:["the lion","the goat","the serpent","the fire","the three parts","the impossible","the breath","the hybrid","the slaying","the monster"]},
+  {s:"Cerberus", v:["the three heads","the gate","the underworld","the chain","the growl","the guard","the honey cake","the leash","the entrance","the sleep"]},
+  {s:"Charon", v:["the ferry","the coin","the river","the oar","the crossing","the obol","the shore","the passage","the toll","the silence"]},
+  {s:"The Sphinx", v:["the riddle","the paws","the answer","the devouring","the morning noon and night","Thebes","the wings","the gate","the guessing","the cliff"]},
+  {s:"Midas", v:["the golden touch","the daughter","the food","the wish","the river","the regret","the gold","the ears","the washing","the curse"]},
+  {s:"The Golden Fleece", v:["the ram","the quest","the dragon","the Argo","the grove","the sailing","the prize","the tree","Jason","the guarding"]},
+  {s:"Jason and the Argonauts", v:["the Argo","the fleece","the crew","Medea","the clashing rocks","the oars","the quest","the dragon's teeth","the betrayal","the voyage"]},
+  {s:"Medea", v:["the potion","the betrayal","the revenge","the children","the chariot","the sorceress","the fleece","the exile","the rage","the escape"]},
+  {s:"Arachne", v:["the loom","the weaving","the contest","the spider","the tapestry","the boast","the thread","the web","the transformation","the pride"]},
+  {s:"Hecate", v:["the crossroads","the torch","the keys","the hounds","the three faces","the moon","the witchcraft","the night","the threshold","the liminal"]},
+  {s:"Odin", v:["the raven","the one eye","Valhalla","the spear","the runes","the well","the gallows","the wolves","the wanderer","the sacrifice"]},
+  {s:"Thor", v:["Mjolnir","the thunder","the goats","the beard","the gauntlets","the belt","the giants","the hammer","the storm","the strength"]},
+  {s:"Loki", v:["the trickster","the shapeshifting","the mistletoe","the serpent child","the binding","the mischief","the wager","the lips sewn","the betrayal","the fire"]},
+  {s:"Freya", v:["the cats","the necklace","the falcon cloak","the amber","the love","the battlefield","the half of the slain","the tears of gold","the beauty","the seidr"]},
+  {s:"Baldr", v:["the mistletoe","the dream","the invulnerability","the blind brother","the pyre","the light","the death","the mourning","the ship","the one thing missed"]},
+  {s:"Ragnarok", v:["the wolf","the serpent","the horn","the twilight","the ship of nails","the final battle","the fire","the flood","the rebirth","the end of gods"]},
+  {s:"Fenrir", v:["the wolf","the chain","the hand","the jaws","the binding","the ribbon","the growth","the prophecy","the swallowing","the breaking free"]},
+  {s:"Jormungandr", v:["the world serpent","the ocean","the tail in mouth","the venom","the coil","the fishing trip","the circle","the depths","Thor","the rising"]},
+  {s:"Yggdrasil", v:["the world tree","the roots","the nine realms","the squirrel","the well","the branches","the serpent","the stag","the ash","the axis"]},
+  {s:"The Valkyries", v:["the chooser of the slain","the winged helm","Valhalla","the battlefield","the spear","the horse","the mead","the selection","the flight","the hall"]},
+  {s:"Valhalla", v:["the hall","the mead","the feast","the slain","the shields","the fighting","the boar","the doors","the honored dead","the waiting"]},
+  {s:"The Norns", v:["the well","the three","the threads","the past present future","the roots","the fate","the carving","the water","the weaving","the destiny"]},
+  {s:"Sleipnir", v:["the eight legs","the horse","the gallop","Odin","the speed","the realms","the bridge","the mount","the strange birth","the riding"]},
+  {s:"Ra", v:["the sun disc","the solar barque","the falcon","the eye","the daily journey","the underworld passage","the crown","the scarab","the dawn","the serpent"]},
+  {s:"Osiris", v:["the green skin","the crook and flail","the dismemberment","the resurrection","the judge","the Nile","the coffin","the fourteen pieces","the afterlife","the brother"]},
+  {s:"Isis", v:["the throne","the wings","the magic","the gathering","the knot","the mother","the healing","the search","the son","the devotion"]},
+  {s:"Anubis", v:["the jackal","the scales","the heart","the feather","the embalming","the weighing","the tomb","the judgment","the wrapping","the guide"]},
+  {s:"Horus", v:["the falcon","the eye","the revenge","the sky","the uncle","the pharaoh","the two crowns","the battle","the wings","the heir"]},
+  {s:"Set", v:["the chaos","the desert","the storm","the brother","the murder","the strange beast","the red","the usurper","the sand","the conflict"]},
+  {s:"Thoth", v:["the ibis","the scribe","the writing","the moon","the wisdom","the hieroglyph","the reed pen","the record","the measure","the knowledge"]},
+  {s:"Bastet", v:["the cat","the protection","the perfume","the home","the sistrum","the lioness","the kittens","the festival","the guardian","the grace"]},
+  {s:"Sekhmet", v:["the lioness","the plague","the wrath","the beer","the destruction","the healing","the eye","the sun","the fury","the pacifying"]},
+  {s:"The Book of the Dead", v:["the spells","the scroll","the passage","the weighing","the ferry","the gates","the names","the afterlife","the papyrus","the instructions"]},
+  {s:"The Banshee", v:["the wail","the comb","the washing","the death omen","the hair","the keening","the family","the river","the shriek","the warning"]},
+  {s:"The Selkie", v:["the sealskin","the shore","the hiding","the return to sea","the husband","the children","the chest","the transformation","the longing","the stolen skin"]},
+  {s:"The Leprechaun", v:["the pot of gold","the rainbow","the shoemaker","the trickery","the wee folk","the coin","the shillelagh","the capture","the wish","the vanishing"]},
+  {s:"The Changeling", v:["the swap","the cradle","the fairy child","the iron","the suspicion","the mother","the wrong eyes","the test","the return","the hollow"]},
+  {s:"King Arthur", v:["Excalibur","the round table","the stone","Camelot","the sword","the once and future king","Avalon","the knights","the wound","the return"]},
+  {s:"Merlin", v:["the staff","the beard","the prophecy","the tower","the cave","the tutor","the crystal","the backward aging","the enchantment","the imprisonment"]},
+  {s:"The Lady of the Lake", v:["the arm","the sword","the water","the giving","the mist","the reclaiming","the lake","the surface","the gift","the taking back"]},
+  {s:"The Holy Grail", v:["the cup","the quest","the chapel","the knight","the vision","the healing","the search","the wasteland","the worthy","the glimpse"]},
+  {s:"The Green Knight", v:["the axe","the beheading","the year and a day","the girdle","the green","the challenge","the chapel","the nick","the test","the return blow"]},
+  {s:"The Wild Hunt", v:["the hounds","the horn","the sky","the host","the storm","the riders","the omen","the night","the chase","the sweeping"]},
+  {s:"Baba Yaga", v:["the hut","the chicken legs","the mortar","the pestle","the fence of bones","the forest","the tasks","the skull lantern","the broom","the riddle"]},
+  {s:"The Firebird", v:["the feather","the glow","the apples","the quest","the cage","the tail","the light","the garden","the theft","the wish"]},
+  {s:"Koschei the Deathless", v:["the needle","the egg","the duck","the hare","the chest","the oak","the hidden death","the immortality","the island","the nesting"]},
+  {s:"The Rusalka", v:["the river","the hair","the drowning","the laugh","the water","the willow","the luring","the night","the pale","the maiden"]},
+  {s:"Amaterasu", v:["the sun","the cave","the mirror","the dance","the retreat","the jewel","the brother","the emergence","the light","the shrine"]},
+  {s:"The Kitsune", v:["the nine tails","the fox","the shapeshifting","the illusion","the shrine","the fire","the trickery","the wife","the mask","the transformation"]},
+  {s:"The Tengu", v:["the long nose","the wings","the mountain","the fan","the swordsmanship","the crow","the pride","the monk","the abduction","the training"]},
+  {s:"The Oni", v:["the horns","the club","the red skin","the demon","the tiger pelt","the gate","the fangs","the bean throwing","the strength","the mask"]},
+  {s:"The Kappa", v:["the dish on the head","the water","the cucumber","the bow","the river","the shell","the politeness","the wrestling","the beak","the trick"]},
+  {s:"Susanoo", v:["the storm","the eight-headed serpent","the sword","the exile","the sister","the sake","the tail","the sea","the tantrum","the slaying"]},
+  {s:"Ganesha", v:["the elephant head","the broken tusk","the mouse","the remover of obstacles","the sweets","the writing","the beginning","the pot belly","the blessing","the threshold"]},
+  {s:"Hanuman", v:["the leap","the mountain","the tail","the devotion","the strength","the mace","the ocean","the fire","the monkey","the heart"]},
+  {s:"The Garuda", v:["the wings","the eagle","the serpent","the mount","the nectar","the flight","the beak","the king of birds","the speed","the rescue"]},
+  {s:"The Naga", v:["the serpent","the hood","the jewel","the water","the guardian","the coil","the treasure","the underworld","the shapeshifting","the cobra"]},
+  {s:"Quetzalcoatl", v:["the feathered serpent","the wind","the morning star","the maize","the departure","the raft","the return","the plumes","the knowledge","the promise"]},
+  {s:"The Aztec Sun Stone", v:["the calendar","the five suns","the carving","the center face","the rings","the prophecy","the basalt","the glyphs","the age","the ending"]},
+  {s:"El Chupacabra", v:["the goat","the spines","the sighting","the drained","the night","the ranch","the tracks","the legend","the fangs","the rural road"]},
+  {s:"La Llorona", v:["the weeping","the river","the children","the white dress","the night","the wailing","the water","the searching","the warning","the drowning"]},
+  {s:"Gilgamesh", v:["the epic","the flood","the friend","the cedar forest","the plant","the serpent","the two-thirds god","the wall","the mortality","the journey"]},
+  {s:"Enkidu", v:["the wild man","the clay","the taming","the friendship","the forest","the beasts","the dream","the death","the hair","the civilizing"]},
+  {s:"The Ziggurat", v:["the steps","the terraces","the temple","the mud brick","the height","the priest","the city","the ascent","the tier","the shrine"]},
+  {s:"The Djinn", v:["the lamp","the smoke","the wishes","the fire","the loophole","the bottle","the master","the rubbing","the vapor","the contract"]},
+  {s:"The Roc", v:["the wings","the egg","the elephant","the shadow","the nest","the talons","the sailor","the valley","the lifting","the enormity"]},
+  {s:"Bigfoot", v:["the footprint","the woods","the blurry photo","the trail cam","the hair","the sighting","the Pacific Northwest","the cast","the hoax","the hiding"]},
+  {s:"The Loch Ness Monster", v:["the loch","the hump","the surfacing","the sonar","the photograph","the long neck","the ripple","the tourist","the sighting","the depth"]},
+  {s:"The Yeti", v:["the snow","the footprint","the Himalaya","the fur","the abominable","the expedition","the sherpa","the summit","the sighting","the cold"]},
+  {s:"The Kraken", v:["the tentacle","the depths","the ship","the maelstrom","the ink","the sailors","the surfacing","the beak","the legend","the dragging under"]},
+  {s:"The Mothman", v:["the red eyes","the wings","the bridge","the sighting","the omen","the warning","the collapse","the night","the figure","the disaster"]},
+  {s:"The Jersey Devil", v:["the pine barrens","the hooves","the wings","the thirteenth child","the scream","the woods","the sighting","the legend","the tracks","the curse"]},
+  {s:"The Wendigo", v:["the hunger","the cold","the antlers","the winter","the forest","the gaunt","the taboo","the transformation","the howl","the insatiable"]},
+  {s:"The Vampire", v:["the fangs","the coffin","the garlic","the invitation","the stake","the mirror","the bat","the sunrise","the blood","the castle"]},
+  {s:"The Werewolf", v:["the full moon","the fur","the silver bullet","the transformation","the howl","the curse","the bite","the pack","the claws","the morning after"]},
+  {s:"The Golem", v:["the clay","the word","the forehead","the scroll","the obedience","the protector","the animation","the mouth","the unmaking","the servant"]},
+  {s:"The Zombie", v:["the shuffle","the horde","the bite","the brain","the grave","the outbreak","the groan","the barricade","the infection","the slow walk"]},
+  {s:"The Mermaid", v:["the tail","the comb","the rock","the song","the shore","the scales","the sailor","the foam","the voice","the legs"]},
+  {s:"The Unicorn", v:["the horn","the purity","the forest","the tapestry","the maiden","the hoof","the healing","the rarity","the hunt","the white"]},
+  {s:"The Dragon", v:["the hoard","the wings","the fire","the cave","the scales","the knight","the treasure","the flight","the lair","the sleeping"]},
+  {s:"The Gryphon", v:["the eagle head","the lion body","the gold","the wings","the talons","the guarding","the nest","the beak","the hybrid","the vigilance"]},
+  {s:"The Basilisk", v:["the gaze","the serpent","the rooster","the stone","the mirror","the weasel","the king of serpents","the venom","the crown","the death look"]},
+  {s:"The Centaur", v:["the hooves","the torso","the bow","the gallop","the wildness","the herd","the archery","the wine","the plains","the half and half"]},
+  {s:"The Satyr", v:["the goat legs","the pipes","the wine","the revel","the horns","the dance","the forest","the lechery","the flute","the thyrsus"]},
+  {s:"The Harpy", v:["the wings","the talons","the snatching","the stench","the face","the food","the storm","the shriek","the swooping","the filth"]},
+  {s:"The Giant", v:["the beanstalk","the club","the footstep","the cave","the fee-fi-fo-fum","the boulder","the height","the grinding","the ogre","the stride"]},
+  {s:"The Troll", v:["the bridge","the toll","the stone","the sunlight","the goats","the cave","the questions","the lumbering","the nose","the turning to rock"]},
+  {s:"The Fairy", v:["the wings","the ring","the dust","the glamour","the circle","the bargain","the glen","the size","the mischief","the gift"]},
+  {s:"The Nymph", v:["the spring","the grove","the tree","the water","the dancing","the beauty","the pursuit","the transformation","the stream","the wood"]},
+  {s:"The Imp", v:["the mischief","the small","the horns","the grin","the trickery","the bottle","the tail","the pest","the darting","the nuisance"]},
+  {s:"The Poltergeist", v:["the thrown object","the noise","the stairs","the cold spot","the rapping","the furniture","the attic","the disturbance","the unseen","the escalation"]},
+  {s:"The Doppelganger", v:["the double","the sighting","the omen","the mirror","the stranger","the identical","the replacement","the uncanny","the meeting","the dread"]},
+  {s:"The Chimera of Legend", v:["the hybrid","the parts","the impossible","the fire","the mismatched","the monster","the stitching","the roar","the slaying","the nightmare"]},
+  {s:"The Great Flood", v:["the ark","the rain","the forty days","the dove","the mountain","the pairs","the covenant","the waters","the survivor","the olive branch"]},
+  {s:"The Tower of Babel", v:["the bricks","the height","the languages","the scattering","the confusion","the ambition","the heaven","the builders","the tongues","the abandonment"]},
+  {s:"The Garden of Eden", v:["the apple","the serpent","the tree","the knowledge","the expulsion","the fig leaf","the flaming sword","the naming","the rib","the gate"]},
+  {s:"The Ship of Theseus", v:["the plank","the replacement","the identity","the same ship","the question","the repair","the timber","the paradox","the original","the gradual"]},
+  {s:"The Gordian Knot", v:["the rope","the sword","the cutting","the prophecy","the chariot","the tangle","the solution","the cheat","the untying","the bold stroke"]},
+  {s:"The Oracle of Delphi", v:["the tripod","the vapors","the riddle","the priestess","the temple","the ambiguous answer","the pilgrimage","the know thyself","the prophecy","the misreading"]},
+  {s:"The Fountain of Youth", v:["the spring","the search","the water","the explorer","the rumor","the jungle","the drinking","the age","the map","the never found"]},
+  {s:"The Lost City of Atlantis", v:["the sinking","the ocean","the Plato","the pillars","the ruins","the advanced","the day and night","the sea floor","the legend","the search"]},
+  {s:"El Dorado", v:["the gold","the city","the lake","the expedition","the gilded man","the search","the jungle","the rumor","the treasure","the never found"]},
+  {s:"The Philosopher's Stone", v:["the lead","the gold","the alchemy","the elixir","the transmutation","the quest","the immortality","the crucible","the formula","the secret"]},
+  {s:"The Midas Touch", v:["the gold","the wish","the food","the daughter","the regret","the touch","the river","the undoing","the greed","the curse"]},
+  {s:"The Sword in the Stone", v:["the anvil","the pulling","the rightful king","the inscription","the crowd","the attempt","the boy","the ease","the proof","the blade"]},
+  {s:"The Monkey's Paw", v:["the three wishes","the curse","the knock","the price","the dried paw","the regret","the door","the last wish","the warning","the cost"]},
+  {s:"Pandora's Box", v:["the lid","the evils","hope","the curiosity","the jar","the release","the gift","the opening","the escape","the one left"]},
+  {s:"The Labors of Hercules", v:["the lion","the Hydra","the stables","the apples","the belt","the hind","the birds","the boar","the cattle","the hound"]}
+];
+
 var PROLOGUE = [
   {s:"The Glass Was Wet", v:["Windex","the coaster","Solo cup","the coffee ring","IKEA","the dishwasher","Brita","the paper towel","the barista","the Roomba"]},
   {s:"The King's Shoe", v:["Nike","Adidas","Reebok","Crocs","New Balance","Doc Martens","Converse","Air Jordan","Payless","Foot Locker"]},
@@ -1425,24 +1595,156 @@ var NAMES = [
 ];
 
 var PC_NAMES = [
-  "Hamlet","Ophelia","Claudius","Polonius","Laertes","Macbeth","Lady Macbeth","Banquo","Macduff",
-  "Othello","Iago","Desdemona","King Lear","Cordelia","Edmund","Romeo","Juliet","Mercutio","Tybalt",
-  "Brutus","Cassius","Mark Antony","Cleopatra","Puck","Bottom","Titania","Oberon","Viola","Malvolio",
-  "Orsino","Olivia","Feste","Beatrice","Benedick","Dogberry","Rosalind","Jaques","Shylock","Portia",
-  "Bassanio","Antonio","Katherina","Petruchio","Prospero","Miranda","Ariel","Caliban","Falstaff",
-  "Prince Hal","Hotspur","Henry V","Richard III","Leontes","Autolycus","Imogen","Coriolanus","Timon","Isabella"
+  {s:"Hamlet", v:["the skull","Yorick","the ghost","Elsinore","the soliloquy","the play within","Ophelia","the poisoned foil","the uncle","the delay"]},
+  {s:"Ophelia", v:["the flowers","the rosemary","the willow","the brook","the madness","the nunnery","the father","the songs","the rue","the garland"]},
+  {s:"Claudius", v:["the poison","the ear","the throne","the prayer","the brother","the crown","the cup","the court","the guilt","the usurper"]},
+  {s:"Polonius", v:["the arras","the advice","the son","the long speech","brevity","the spying","the daughter","the tapestry","the lecture","the meddling"]},
+  {s:"Laertes", v:["the foil","the poison","the sister","the France","the revenge","the fencing","the grave","the apology","the duel","the father"]},
+  {s:"Macbeth", v:["the dagger","the witches","the crown","Dunsinane","the thane","Birnam Wood","the banquet","the blood","the prophecy","the tyrant"]},
+  {s:"Lady Macbeth", v:["the spot","the hands","the sleepwalking","the letter","the ambition","the taunt","the candle","the guest","the breaking","the resolve"]},
+  {s:"Banquo", v:["the ghost","the banquet","the sons","the prophecy","the ride","the murderers","the line of kings","the friend","the suspicion","the empty stool"]},
+  {s:"Macduff", v:["the family","the castle","the untimely ripped","the flight","the England","the revenge","the head","the grief","the sword","the news"]},
+  {s:"Othello", v:["the handkerchief","the Moor","Venice","Cyprus","the general","the jealousy","the pillow","the ensign","the marriage","the honest Iago"]},
+  {s:"Iago", v:["the whisper","the handkerchief","the ensign","honest","the motive","the poison in the ear","the promotion","the silence","the plot","the net"]},
+  {s:"Desdemona", v:["the handkerchief","the pillow","the willow song","the father","the elopement","the innocence","Cyprus","the plea","the bed","the wedding sheets"]},
+  {s:"King Lear", v:["the heath","the storm","the three daughters","the map","the fool","the division","the crown","the madness","the hovel","nothing"]},
+  {s:"Cordelia", v:["nothing","the silence","the France","the honesty","the youngest","the return","the dowry","the army","the reunion","the rope"]},
+  {s:"Edmund", v:["the bastard","the letter","the forgery","the brother","the father's eyes","the two sisters","the ambition","nature","the duel","the late repentance"]},
+  {s:"Romeo", v:["the balcony","the vial","the banishment","the Montague","the tomb","the apothecary","Rosaline","the Friar","the mask","the kiss"]},
+  {s:"Juliet", v:["the balcony","the vial","the nurse","the Capulet","the tomb","the fourteen","the dagger","the lark","the potion","the vow"]},
+  {s:"Mercutio", v:["Queen Mab","the wound","a plague on both","the wit","the bawdy","the duel","the friend","the scratch","the Prince's kin","the joke"]},
+  {s:"Tybalt", v:["the rapier","the king of cats","the grudge","the mask","the challenge","the Capulet","the temper","the duel","the insult","the kinsman"]},
+  {s:"Brutus", v:["the knife","the ides","the honourable man","the conscience","Rome","the ghost","Philippi","the orchard","the friend","the falling"]},
+  {s:"Cassius", v:["the lean look","the conspiracy","the letters","the persuasion","the ides","the tent","the quarrel","the envy","Philippi","the sword"]},
+  {s:"Mark Antony", v:["the funeral","the will","friends Romans","Cleopatra","the barge","Actium","the mourning","the triumvir","the asp","the rhetoric"]},
+  {s:"Cleopatra", v:["the barge","the asp","the Nile","the eyeliner","Egypt","the queen","the monument","the messenger","Antony","the crown"]},
+  {s:"Puck", v:["the flower","the mischief","the forty minutes","the girdle","the ass's head","the lovers","the moonlight","the errand","the apology","Robin"]},
+  {s:"Bottom", v:["the ass's head","the weaver","Pyramus","Titania","the dream","the overacting","the rehearsal","the roar","the troupe","the mechanical"]},
+  {s:"Titania", v:["the changeling","the flower","the bower","the fairies","the quarrel","Oberon","the moonlight","the Indian boy","the ass","the waking"]},
+  {s:"Oberon", v:["the flower","the potion","the quarrel","the changeling","the fairy king","the invisible","Puck","the moonlight","the revenge","the reconciling"]},
+  {s:"Viola", v:["the shipwreck","the disguise","Cesario","the twin","the ring","Orsino","the willow cabin","Illyria","the page","the reveal"]},
+  {s:"Malvolio", v:["the yellow stockings","the cross-garters","the letter","the smile","the dark room","the steward","the box tree","greatness","the revenge","the gulling"]},
+  {s:"Orsino", v:["the music","the food of love","the duke","Olivia","the messenger","the melancholy","Illyria","the wooing","Cesario","the turn"]},
+  {s:"Olivia", v:["the veil","the mourning","the brother","the ring","Cesario","the steward","the household","the seven years","the proposal","the mistake"]},
+  {s:"Feste", v:["the fool","the song","the wit","the licence","the tabor","the coins","Malvolio","Sir Topas","the rain","the epilogue"]},
+  {s:"Beatrice", v:["the wit","the merry war","Benedick","the cousin","kill Claudio","the sparring","the dance","the eavesdropping","the vow","the tongue"]},
+  {s:"Benedick", v:["the wit","the beard","the merry war","the bachelor","the eavesdropping","the sonnet","Beatrice","the challenge","the turn","the wager"]},
+  {s:"Dogberry", v:["the watch","the malapropism","the ass","the constable","the arrest","the examination","comprehended","the sexton","the pride","the muddle"]},
+  {s:"Rosalind", v:["Ganymede","the forest","the disguise","Arden","Orlando","the verses","the wooing lesson","the epilogue","the banishment","the cousin"]},
+  {s:"Jaques", v:["the seven ages","the melancholy","the deer","the forest","all the world's a stage","the traveller","the moralizing","the cynic","the exile","the song"]},
+  {s:"Shylock", v:["the pound of flesh","the bond","the ducats","the daughter","the ring","the Rialto","the knife","hath not a Jew","the trial","the conversion"]},
+  {s:"Portia", v:["the caskets","Belmont","the lawyer","the quality of mercy","the ring","the disguise","the suitors","the trial","the lead casket","the wit"]},
+  {s:"Bassanio", v:["the casket","the loan","the friend","Belmont","the ring","the debt","the suit","the lead","the choice","the gratitude"]},
+  {s:"Antonio", v:["the bond","the pound of flesh","the ships","the melancholy","the friend","the Rialto","the merchant","the loss","the trial","the sacrifice"]},
+  {s:"Katherina", v:["the shrew","the taming","the sun and moon","the sister","the cap","the wedding","the speech","the temper","Petruchio","the wager"]},
+  {s:"Petruchio", v:["the taming","the wedding clothes","the falcon","the sun and moon","the dowry","the cap","the starving","the wager","Kate","the bluster"]},
+  {s:"Prospero", v:["the staff","the books","the island","the tempest","Ariel","Caliban","the dukedom","the drowning","the magic","the epilogue"]},
+  {s:"Miranda", v:["the brave new world","the island","the father","Ferdinand","the chess","the innocence","the wonder","the three men","the cell","the first sight"]},
+  {s:"Ariel", v:["the spirit","the tempest","the cloven pine","the service","the freedom","the invisible","the song","the harpy","the twelve years","the master"]},
+  {s:"Caliban", v:["the island","the mother","this island's mine","the firewood","the bottle","the curse","Sycorax","the plot","the language","the monster"]},
+  {s:"Falstaff", v:["the belly","the sack","Eastcheap","the tavern","the honour speech","Hal","the Boar's Head","the cowardice","the men in buckram","the rejection"]},
+  {s:"Prince Hal", v:["the tavern","the crown","the reformation","Hotspur","the father","Eastcheap","I know you all","the rejection","Agincourt","the wildness"]},
+  {s:"Hotspur", v:["the honour","the temper","Shrewsbury","the rebellion","the Percy","the wife","the speed","the duel","the plucking","the interrupting"]},
+  {s:"Henry V", v:["Agincourt","the band of brothers","Crispin","the tennis balls","Harfleur","the disguise","Katherine","the breach","the crown","the night before"]},
+  {s:"Richard III", v:["the hump","the winter of discontent","the horse","Bosworth","the two princes","Lady Anne","the limp","the conscience","the kingdom","the wooing"]},
+  {s:"Leontes", v:["the jealousy","the statue","the oracle","the wife","the sixteen years","Bohemia","the son","the bear","the repentance","Hermione"]},
+  {s:"Autolycus", v:["the pedlar","the ballads","the pickpocket","the trinkets","the disguise","the sheep-shearing","the song","the con","the snapper-up","the ribbons"]},
+  {s:"Imogen", v:["the disguise","the ring","the bracelet","the trunk","Posthumus","Wales","the poison","the cave","the loyalty","the wager"]},
+  {s:"Coriolanus", v:["the wounds","the mother","Rome","the Volscians","the banishment","the pride","the scars","the voices","I banish you","the plea"]},
+  {s:"Timon", v:["the gold","the feast","the banquet of water","the misanthrope","the cave","Athens","the steward","the friends","the roots","the epitaph"]},
+  {s:"Isabella", v:["the novice","Angelo","the bargain","the brother","the mercy","the chastity","the Duke","the plea","the measure","the silence"]}
 ];
 
 var PC_OBJECTS = [
-  "this candle","this crown","this dagger","this letter","this locket","this map","this ring","this scroll","this sword","this cup",
-  "this mirror","this key","this book","this quill","this hourglass","this lantern","this pillow","this cloak","this boot","this glove",
-  "this rose","this apple","this loaf","this flagon","this coin","this purse","this chair","this bench","this door","this window",
-  "this microwave","this remote","this phone","this laptop","this Wi-Fi router","this vending machine","this parking meter","this thermostat","this toaster","this alarm clock",
-  "this stapler","this pen","this notebook","this coffee mug","this water bottle","this houseplant","this doormat","this shopping cart","this umbrella","this backpack",
-  "this receipt","this password","this group chat","this email","this voicemail","this notification","this software update","this loading screen","this error message","this printer",
-  "this couch","this pillow fort","this junk drawer","this refrigerator","this microwave burrito","this leftover pizza","this ice cube tray","this lawn mower","this leaf blower","this garden gnome",
-  "this ballpoint pen","this thermos","this ladder","this candle","this desk lamp","this ceiling fan","this doorknob","this shoelace","this napkin","this fork",
-  "this pocket knife","this compass","this pocket watch","this walking stick","this fishing rod","this fanny pack","this dad hat","this tote bag","this reusable straw","this yoga mat"
+  {s:"this candle", v:["the wick","the wax","the flame","the draft","the guttering","the stub","the smoke","the holder","the drip","the snuffing"]},
+  {s:"this crown", v:["the gold","the weight","the head","the jewel","the heir","the throne","the coronation","the usurper","the velvet","the slipping"]},
+  {s:"this dagger", v:["the blade","the hilt","the sheath","the point","the ribs","the dark","the handle","the thrust","the poison","the drawing"]},
+  {s:"this letter", v:["the seal","the ink","the fold","the courier","the postscript","the signature","the reading","the burning","the address","the confession"]},
+  {s:"this locket", v:["the chain","the clasp","the portrait","the hinge","the lock of hair","the inscription","the neck","the hiding","the opening","the keepsake"]},
+  {s:"this map", v:["the edge","the legend","the fold","the route","the blank","the coastline","the compass rose","the scale","the crease","the misleading"]},
+  {s:"this ring", v:["the band","the finger","the gold","the vow","the engraving","the losing","the pawn shop","the fit","the circle","the giving"]},
+  {s:"this scroll", v:["the seal","the roll","the parchment","the unfurling","the decree","the ribbon","the proclamation","the ink","the reading","the edict"]},
+  {s:"this sword", v:["the edge","the hilt","the sheath","the point","the steel","the oath","the rust","the drawing","the parry","the breaking"]},
+  {s:"this cup", v:["the rim","the lees","the pour","the toast","the draining","the poison","the handle","the spill","the stem","the brim"]},
+  {s:"this mirror", v:["the glass","the silver","the frame","the reflection","the flaw","the crack","the vanity","the fog","the truth","the turning away"]},
+  {s:"this key", v:["the ward","the lock","the turn","the ring","the copy","the losing","the teeth","the fit","the door","the keeper"]},
+  {s:"this book", v:["the spine","the margin","the dog-ear","the chapter","the binding","the dust","the ending","the loan","the shelf","the inscription"]},
+  {s:"this quill", v:["the nib","the ink","the feather","the blot","the scratch","the page","the sharpening","the hand","the signature","the stroke"]},
+  {s:"this hourglass", v:["the sand","the neck","the glass","the turning","the grain","the last","the measure","the frame","the running","the stopping"]},
+  {s:"this lantern", v:["the wick","the oil","the glass","the flame","the dark","the handle","the swing","the glow","the guttering","the carrying"]},
+  {s:"this pillow", v:["the case","the feather","the dent","the night","the drool","the fluffing","the smothering","the head","the cool side","the flip"]},
+  {s:"this cloak", v:["the clasp","the hem","the shoulders","the hood","the rain","the sweep","the disguise","the lining","the wrap","the hook"]},
+  {s:"this boot", v:["the sole","the lace","the heel","the mud","the toe","the polish","the blister","the tread","the pulling on","the kick"]},
+  {s:"this glove", v:["the finger","the fit","the pair","the leather","the losing","the challenge","the slap","the cuff","the seam","the throwing down"]},
+  {s:"this rose", v:["the thorn","the bloom","the petal","the stem","the scent","the wilting","the red","the bud","the vase","the name"]},
+  {s:"this apple", v:["the core","the bite","the skin","the seed","the stem","the bruise","the orchard","the worm","the crunch","the temptation"]},
+  {s:"this loaf", v:["the crust","the crumb","the oven","the slice","the breaking","the rise","the table","the heel","the staleness","the sharing"]},
+  {s:"this flagon", v:["the handle","the pour","the ale","the froth","the lip","the tavern","the dregs","the slam","the refill","the toast"]},
+  {s:"this coin", v:["the edge","the face","the toss","the purse","the bite","the mint","the stamp","the change","the flip","the weight"]},
+  {s:"this purse", v:["the strings","the clasp","the weight","the coin","the cutting","the empty","the pocket","the thief","the opening","the bottom"]},
+  {s:"this chair", v:["the seat","the leg","the back","the creak","the wobble","the cushion","the arm","the tipping","the head of the table","the empty"]},
+  {s:"this bench", v:["the plank","the splinter","the park","the slat","the waiting","the sharing","the seat","the weathering","the carving","the far end"]},
+  {s:"this door", v:["the hinge","the knob","the frame","the threshold","the slam","the bolt","the knock","the swing","the peephole","the closing"]},
+  {s:"this window", v:["the pane","the sill","the latch","the view","the draft","the fog","the curtain","the breaking","the frame","the looking out"]},
+  {s:"this microwave", v:["the beep","the minute","the turntable","the popcorn button","the reheat","the ding","the cold center","the splatter","the door","the thirty seconds"]},
+  {s:"this remote", v:["the batteries","the couch cushion","the button","the volume","the input","the click","the losing","the stickiness","the channel","the pointing"]},
+  {s:"this phone", v:["the screen","the notification","the charge","the crack","the pocket","the scroll","the ring","the battery","the camera","the face down"]},
+  {s:"this laptop", v:["the lid","the fan","the keyboard","the battery","the tab","the trackpad","the overheating","the charger","the screen","the closing"]},
+  {s:"this Wi-Fi router", v:["the blinking light","the password","the reboot","the dead zone","the bars","the modem","the unplugging","the signal","the shelf","the outage"]},
+  {s:"this vending machine", v:["the coil","the E7","the dollar bill","the shake","the stuck","the change","the drop","the glass","the refund","the selection"]},
+  {s:"this parking meter", v:["the coin","the expired","the flag","the ticket","the fifteen minutes","the slot","the enforcement","the curb","the quarter","the running out"]},
+  {s:"this thermostat", v:["the dial","the sixty-eight","the setting","the schedule","the furnace","the argument","the sweater","the hold","the programming","the degree"]},
+  {s:"this toaster", v:["the coil","the setting","the pop","the crumb tray","the bagel","the darkness","the lever","the burn","the slot","the countertop"]},
+  {s:"this alarm clock", v:["the snooze","the buzz","the red digits","the hurling","the six AM","the setting","the AM and PM","the nightstand","the battery","the waking"]},
+  {s:"this stapler", v:["the click","the jam","the reload","the staple","the desk","the pack","the pressing","the drawer","the chamber","the empty"]},
+  {s:"this pen", v:["the cap","the ink","the click","the nib","the leak","the lending","the pocket","the scribble","the drying","the never returned"]},
+  {s:"this notebook", v:["the page","the spine","the margin","the blank","the spiral","the first page","the ruled line","the tearing out","the cover","the half-used"]},
+  {s:"this coffee mug", v:["the handle","the ring","the rim","the dregs","the chip","the warmth","the stain","the sink","the slogan","the second cup"]},
+  {s:"this water bottle", v:["the cap","the dent","the sticker","the condensation","the refill","the leak","the gulp","the sport top","the gym bag","the forgetting"]},
+  {s:"this houseplant", v:["the leaf","the soil","the watering","the sunlight","the pot","the drooping","the repotting","the neglect","the new growth","the windowsill"]},
+  {s:"this doormat", v:["the bristle","the threshold","the welcome","the mud","the shaking out","the key under","the wiping","the fading","the step","the curling"]},
+  {s:"this shopping cart", v:["the wheel","the aisle","the parking lot","the wobble","the corral","the quarter","the loading","the squeak","the steering","the abandoning"]},
+  {s:"this umbrella", v:["the spoke","the canopy","the wind","the inside-out","the handle","the downpour","the folding","the dripping","the leaving behind","the opening"]},
+  {s:"this backpack", v:["the strap","the zipper","the pocket","the weight","the shoulder","the front pouch","the crumbs","the sagging","the packing","the hook"]},
+  {s:"this receipt", v:["the fading","the pocket","the total","the itemized","the crumpling","the return","the ink","the length","the glovebox","the proof"]},
+  {s:"this password", v:["the reset","the asterisk","the special character","the forgetting","the sticky note","the expiry","the capital letter","the hint","the attempt","the lockout"]},
+  {s:"this group chat", v:["the read receipt","the emoji","the mute","the reply","the screenshot","the leaving","the thread","the typing bubble","the three AM","the wrong chat"]},
+  {s:"this email", v:["the subject line","the CC","the reply-all","the draft","the signature","the unread","the attachment","the recall","the inbox","per my last"]},
+  {s:"this voicemail", v:["the beep","the inbox","the transcription","the callback","the rambling","the deleting","the full","the missed call","the message","the hanging up"]},
+  {s:"this notification", v:["the badge","the buzz","the banner","the dismissing","the red dot","the lock screen","the interruption","the clearing","the preview","the silencing"]},
+  {s:"this software update", v:["the restart","the percentage","the overnight","the remind me later","the release notes","the storage","the bug","the download","the forcing","the rollback"]},
+  {s:"this loading screen", v:["the spinner","the percentage","the tip","the stall","the bar","the waiting","the ninety-nine percent","the refresh","the hourglass","the timeout"]},
+  {s:"this error message", v:["the code","the OK button","the cryptic","the dismissing","the popup","the log","the retry","the stack trace","the unknown","the screenshot"]},
+  {s:"this printer", v:["the toner","the paper jam","the queue","the offline","the driver","the cartridge","the alignment","the restart","the tray","the error light"]},
+  {s:"this couch", v:["the cushion","the crumb","the sag","the arm","the remote","the nap","the loose change","the slipcover","the spring","the sinking"]},
+  {s:"this pillow fort", v:["the blanket","the cushion","the collapse","the entrance","the flashlight","the chair","the architecture","the roof","the siege","the sleepover"]},
+  {s:"this junk drawer", v:["the battery","the twist tie","the mystery key","the takeout menu","the rubber band","the manual","the screw","the chopstick","the expired coupon","the rummaging"]},
+  {s:"this refrigerator", v:["the crisper","the door","the light","the magnet","the leftovers","the hum","the expired milk","the shelf","the temperature","the standing open"]},
+  {s:"this microwave burrito", v:["the cold center","the ninety seconds","the plastic","the wrapper","the rotation","the explosion","the paper towel","the half-thawed","the gas station","the regret"]},
+  {s:"this leftover pizza", v:["the cold slice","the box","the fridge","the reheat","the crust","the grease","the morning after","the second night","the foil","the claiming"]},
+  {s:"this ice cube tray", v:["the twist","the crack","the freezer","the refill","the stuck","the empty","the spill","the cubes","the tray","the putting back"]},
+  {s:"this lawn mower", v:["the pull cord","the blade","the gas","the stripe","the clipping","the height","the choke","the Saturday","the stalling","the driveway"]},
+  {s:"this leaf blower", v:["the roar","the seven AM","the gas","the strap","the pile","the neighbor","the driveway","the cord","the throttle","the futility"]},
+  {s:"this garden gnome", v:["the hat","the beard","the lawn","the stealing","the paint","the weathering","the pose","the wheelbarrow","the flamingo","the guarding"]},
+  {s:"this ballpoint pen", v:["the click","the ink","the cap","the leak","the chewed end","the bank","the lending","the scribble","the dying","the borrowing"]},
+  {s:"this thermos", v:["the lid","the seal","the cap","the coffee","the dent","the hours","the pour","the vacuum","the lunchbox","the lukewarm"]},
+  {s:"this ladder", v:["the rung","the extension","the lean","the gutter","the wobble","the OSHA","the top step","the folding","the garage","the holding"]},
+  {s:"this desk lamp", v:["the shade","the neck","the bulb","the switch","the arm","the glare","the swivel","the cord","the pool of light","the midnight"]},
+  {s:"this ceiling fan", v:["the wobble","the pull chain","the dust","the setting","the reverse","the blade","the hum","the summer","the light kit","the low speed"]},
+  {s:"this doorknob", v:["the turn","the looseness","the sticking","the brass","the lock","the rattle","the grip","the shine","the push","the refusing"]},
+  {s:"this shoelace", v:["the knot","the aglet","the fraying","the double knot","the untied","the loop","the eyelet","the snapping","the tying","the trailing"]},
+  {s:"this napkin", v:["the fold","the lap","the dispenser","the stain","the crumpling","the back of it","the ring","the wipe","the last one","the tucking in"]},
+  {s:"this fork", v:["the tine","the prong","the dishwasher","the bend","the spearing","the twirl","the drawer","the plate","the bent tine","the lifting"]},
+  {s:"this pocket knife", v:["the blade","the fold","the whittling","the hinge","the sharpening","the pocket","the gift","the lock","the opening","the dullness"]},
+  {s:"this compass", v:["the needle","the north","the housing","the bearing","the spin","the drift","the setting","the reading","the pointing","the trusting"]},
+  {s:"this pocket watch", v:["the chain","the face","the winding","the lid","the tick","the fob","the heirloom","the stopping","the engraving","the pulling out"]},
+  {s:"this walking stick", v:["the grip","the tip","the trail","the lean","the carving","the knob","the rhythm","the pace","the hill","the planting"]},
+  {s:"this fishing rod", v:["the reel","the line","the cast","the bend","the lure","the tip","the drag","the snag","the strike","the patience"]},
+  {s:"this fanny pack", v:["the buckle","the waist","the zipper","the pouch","the unironic","the tourist","the strap","the front","the contents","the comeback"]},
+  {s:"this dad hat", v:["the brim","the strap","the curve","the fade","the logo","the adjusting","the backward","the sweat stain","the collection","the tan line"]},
+  {s:"this tote bag", v:["the handle","the canvas","the logo","the bottom","the overfilling","the farmer's market","the fold","the shoulder","the tearing","the collecting"]},
+  {s:"this reusable straw", v:["the metal","the brush","the cleaning","the carrying","the guilt","the pouch","the clink","the smugness","the forgetting","the collapsing"]},
+  {s:"this yoga mat", v:["the roll","the strap","the grip","the sweat","the unrolling","the corner","the thickness","the studio","the dust","the intention"]}
 ];
 
 /* ---- flow drills data ---- */
@@ -1901,12 +2203,12 @@ var WORLD = [
 var pools = {
   references:REFERENCES.slice(), vocab:VOCAB.slice(), rhyme:RHYME.slice(),
   pop:POP.slice(), conceitbody:CONCEIT_BODY.slice(), conceitcharges:CONCEIT_CHARGES.slice(), conceitobjects:CONCEIT_OBJECTS.slice(), prologue:PROLOGUE.slice(), plots:PLOTS.slice(), names:NAMES.slice(), pcnames:PC_NAMES.slice(), pcobjects:PC_OBJECTS.slice(),
-  world:WORLD.slice(),
+  world:WORLD.slice(), myth:MYTH.slice(),
   scenes:SCENES.slice(),
   characters:CHARACTERS.slice(),
   blainenotes:[]
 };
-var last = { references:-1, pop:-1, conceitbody:-1, conceitcharges:-1, conceitobjects:-1, vocab:-1, rhyme:-1, prologue:-1, plots:-1, names:-1, world:-1, scenes:-1, characters:-1 };
+var last = { references:-1, pop:-1, conceitbody:-1, conceitcharges:-1, conceitobjects:-1, vocab:-1, rhyme:-1, prologue:-1, plots:-1, names:-1, world:-1, myth:-1, scenes:-1, characters:-1 };
 var $ = function(id){return document.getElementById(id);};
 
 function pick(name){
@@ -2000,15 +2302,28 @@ function showVocab(){
 }
 function showPlot(){ var p=pick("plots"); if(!p)return; $("plotTitle").textContent=p.t; $("plotDef").textContent=p.d; }
 function showName(){ var n=pick("names"); if(!n)return; $("nameName").textContent=n.n; $("nameDef").innerHTML='<span class="play">'+esc(n.p)+'</span> — '+esc(n.d); }
+var currentCharge = null;
 function showCharge(){
   var mode = Math.random()<0.5 ? "PRAISE" : "CURSE";
   var target, isObj = Math.random()<0.5;
   if(isObj){ target = any(pools.pcobjects); }
   else { target = any(pools.pcnames); }
+  currentCharge = target;
   var cat = any(pools.references);
-  $("pcPrompt").innerHTML = '<span class="mode '+mode.toLowerCase()+'">'+mode+'</span> '+esc(target);
+  var label = target ? (target.s || target) : "\u2014";
+  $("pcPrompt").innerHTML = '<span class="mode '+mode.toLowerCase()+'">'+mode+'</span> '+esc(label);
   $("pcUsing").innerHTML = 'using <b>'+esc(cat)+'</b>';
+  var wp = $("pcWords");
+  wp.style.display = "none"; wp.innerHTML = "";
+  $("pcWordsBtn").style.display = (target && target.v) ? "" : "none";
 }
+document.getElementById("pcWordsBtn").addEventListener("click", function(){
+  if(!currentCharge || !currentCharge.v) return;
+  var wp = $("pcWords");
+  wp.innerHTML = currentCharge.v.map(function(w){ return '<span class="vword">'+esc(w)+'</span>'; }).join("");
+  wp.style.display = "";
+  this.style.display = "none";
+});
 function renderBlaineNotes(){
   var list=$("blaineNotesList");
   if(!pools.blainenotes.length){
@@ -2110,6 +2425,22 @@ renderSchemeChips();
 
 
 
+var currentMyth = null;
+function showMyth(){
+  var mt = pick("myth");
+  currentMyth = mt;
+  $("mythPrompt").textContent = mt ? (mt.s || mt) : "\u2014";
+  var wp = $("mythWords");
+  wp.style.display = "none"; wp.innerHTML = "";
+  $("mythWordsBtn").style.display = (mt && mt.v) ? "" : "none";
+}
+document.getElementById("mythWordsBtn").addEventListener("click", function(){
+  if(!currentMyth || !currentMyth.v) return;
+  var wp = $("mythWords");
+  wp.innerHTML = currentMyth.v.map(function(w){ return '<span class="vword">'+esc(w)+'</span>'; }).join("");
+  wp.style.display = "";
+  this.style.display = "none";
+});
 function showWorld(){
   var w = pick("world");
   if(!w){ $("worldPrompt").textContent = "\u2014"; return; }
@@ -2143,6 +2474,7 @@ document.querySelectorAll("[data-next]").forEach(function(b){
     else if(n==="scenes")showScene();
     else if(n==="characters")showCharacter();
     else if(n==="world")showWorld();
+    else if(n==="myth")showMyth();
   });
 });
 
@@ -2170,14 +2502,14 @@ document.querySelectorAll("[data-add]").forEach(function(b){
     inp.value="";
   });
 });
-["references","pop","conceitobjects","vocab","rhyme","prologue","praisecurse","blainenotes","scenes","characters"].forEach(function(name){
+["references","pop","conceitobjects","vocab","rhyme","prologue","praisecurse","blainenotes","scenes","characters","myth"].forEach(function(name){
   $(name+"Add").addEventListener("keydown",function(e){
     if(e.key==="Enter"){ document.querySelector('[data-add="'+name+'"]').click(); }
   });
 });
 
 /* ---- init ---- */
-showRef(); showPop(); showConceit(); showVocab(); showRhyme(); showPrologue(); showPlot(); showName(); showCharge(); showFlow(); drawSchemeWords(); showScene(); showCharacter(); showWorld();
+showRef(); showPop(); showConceit(); showVocab(); showRhyme(); showPrologue(); showPlot(); showName(); showCharge(); showFlow(); drawSchemeWords(); showScene(); showCharacter(); showWorld(); showMyth();
 
 })();
 </script>
