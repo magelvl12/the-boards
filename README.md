@@ -22,7 +22,7 @@ you hit Next. No scoring, no tracking, no accounts.
 | Scenes | 150 | A scene to perform + 10 themed words |
 | Characters | 201 | A character + comedic angle + 10 words |
 | World | 70 / 1,400 | A world to step into + 20 references |
-| Myth | 156 | A god, monster or old story + 10 words |
+| Myth | 238 | A god, monster or old story + 10 words |
 | Vocab | 153 | A word or phrase, defined, with example |
 | Plots | 67 | A play's story in brief |
 | Names | 125 | A character, their play, what they did |
