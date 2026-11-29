@@ -32,3 +32,14 @@ you hit Next. No scoring, no tracking, no accounts.
 
 Single HTML file. Vanilla JS, no framework, no build step, zero dependencies.
 No network calls and no storage, so it works fully offline. Phone-first.
+
+## RhymeFlow
+
+A freestyle-rap variant of The Boards, in its own file. Practice drills run in
+order (free association through rap battles), plus a random word generator
+that can auto-advance on the beat, vowel-sound (assonance) drills, jobs,
+culture references, and rhyme schemes.
+
+**Play it:** https://magelvl12.github.io/the-boards/rhymeflow.html
+
+Same rules as The Boards: one HTML file, no dependencies, no network, no storage.
