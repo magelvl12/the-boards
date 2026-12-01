@@ -112,6 +112,12 @@
   .bpm{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-weight:800;font-size:15px;color:var(--ink)}
   .bpm button{width:38px;padding:8px 0}
 
+  /* ---- music tab ---- */
+  .musicsec{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--gold);margin-top:10px;min-height:22px}
+  .musicsec small{display:block;font-weight:600;color:var(--ink-soft);font-size:13px;margin-top:2px}
+  #musicBtn.live{background:var(--hot);box-shadow:0 4px 0 var(--crimson)}
+  .bpm{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-weight:800;font-size:15px;color:var(--ink)}
+  .bpm .bpmBtn{width:38px;padding:8px 0}
   @media(max-width:520px){.card{padding:28px 16px}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -128,6 +134,7 @@
     <button class="tab" data-tab="references">References</button>
     <button class="tab" data-tab="pop">Culture</button>
     <button class="tab" data-tab="rhyme">Rhyme</button>
+    <button class="tab" data-tab="music">Music</button>
     <button class="tab" data-tab="flow">Scheme</button>
     <button class="tab" data-tab="vowels">V Sounds</button>
     <button class="tab" data-tab="jobs">Jobs</button>
@@ -171,7 +178,7 @@
 
   
   <section id="rhyme">
-    <p class="blurb">Random words to rhyme against. Hit Start auto and a new word lands every bar, or tap along to your beat to match its tempo.</p>
+    <p class="blurb">Random words to rhyme against. Hit Start auto and a new word lands every bar. Play a beat from the bar at the bottom, or tap along to your own beat to match its tempo.</p>
     <div class="chips" id="rhymeCountChips"></div>
     <div class="chips" id="rhymeSylChips"></div>
     <div class="card"><div class="eyebrow">Rhyme with</div><p class="prompt" id="rhymePrompt">—</p>
@@ -182,7 +189,7 @@
     <div class="flowctl">
       <button id="autoBtn">Start auto</button>
       <button id="tapBtn">Tap tempo</button>
-      <span class="bpm"><button id="bpmDown" aria-label="Slower">−</button><span id="bpmVal">90 BPM</span><button id="bpmUp" aria-label="Faster">+</button></span>
+      <span class="bpm"><button class="bpmBtn" data-d="-2" aria-label="Slower">−</button><span class="bpmVal">90 BPM</span><button class="bpmBtn" data-d="2" aria-label="Faster">+</button></span>
     </div>
     <button class="next" data-next="rhyme">Next ↻</button>
     <div class="add"><input id="rhymeAdd" placeholder="Add your own word…" /><button data-add="rhyme">Add</button></div>
@@ -212,6 +219,20 @@
     <button class="next" data-next="vowels">Next vowel ↻</button>
     <div class="add"><input id="vowelsAdd" placeholder="Add your own sound…" /><button data-add="vowels">Add</button></div>
     <p class="added" id="vowelsAdded"></p>
+  </section>
+
+  <section id="music">
+    <p class="blurb">Beats to rap or sing over, played live by the app, so they work offline. The beat keeps going when you switch tabs, and auto words on the Rhyme tab lock to it.</p>
+    <div class="chips" id="musicStyles"></div>
+    <div class="card">
+      <div class="eyebrow">Now playing</div>
+      <p class="prompt" id="musicName">Piano loop</p>
+      <div class="beats" id="musicDots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="musicsec" id="musicSection"></div>
+      <div class="def" id="musicHow"></div>
+    </div>
+    <div class="flowctl"><span class="bpm"><button class="bpmBtn" data-d="-2" aria-label="Slower">−</button><span class="bpmVal">90 BPM</span><button class="bpmBtn" data-d="2" aria-label="Faster">+</button></span></div>
+    <button class="next" id="musicBtn">Play</button>
   </section>
 
   <section id="jobs">
@@ -2260,8 +2281,8 @@ var PRACTICE = [
   {t:"Setup, punchline", p:"AA", d:"Bar 1 sets it up. Bar 2 lands the punchline on the rhyme.", src:"words", n:4, label:"Work these in"},
   {t:"Enclosed", p:"ABBA", d:"Open on A, tuck a B couplet inside, then bring the A rhyme back on bar 4.", src:"words", n:4, label:"Work these in"},
   {t:"Monorhyme", p:"AAAA", d:"Four bars on one rhyme sound. Pick a sound with depth or you'll stall on bar 3.", src:"words", n:4, label:"Work these in"},
-  {t:"4-bar topic", p:"AA BB", d:"Open with a couplet, then two more bars that stay on the same topic.", src:"words", n:4, label:"Work these in"},
-  {t:"8-bar topic", p:"AA BB CC DD", d:"Four couplets on one topic. No drifting.", src:"words", n:4, label:"Work these in"},
+  {t:"4-bar topic", p:"AA BB", d:"Open with a couplet, then two more bars that stay on the topic. One related word per bar keeps you on it.", src:"topic", n:4, label:"Your topic"},
+  {t:"8-bar topic", p:"AA BB CC DD", d:"Four couplets on one topic, no drifting. One related word per bar.", src:"topic", n:8, label:"Your topic"},
   {t:"Alternating", p:"ABAB", d:"Bars 1 and 3 rhyme, bars 2 and 4 rhyme. Hold the A rhyme for a whole bar.", src:"words", n:4, label:"Work these in"},
   {t:"Embedding", p:"AA", d:"End your two bars on the rhyme pair. Bury the target word inside a bar so it lands without stopping the flow.", src:"embed", n:1, label:"Bury this word"},
   {t:"Topic-based bars", p:"", d:"Pick one as your topic and use the rest as fuel.", src:"refs", n:5, label:"Your material"},
@@ -2475,17 +2496,22 @@ function stopAuto(){
 }
 function setBpm(v){
   auto.bpm = Math.max(50, Math.min(180, Math.round(v)));
-  $("bpmVal").textContent = auto.bpm + " BPM";
-  if(auto.on) startAuto();
+  setBpmLabels();
+  if(music.on) startMusic();
+  else if(auto.on) startAuto();
 }
 function renderAutoChips(){
   chipRow("autoBarChips", "New word every", [[1,"1 bar"],[2,"2 bars"],[4,"4 bars"]], auto.bars, function(v){
-    auto.bars = v; renderAutoChips(); if(auto.on) startAuto();
+    auto.bars = v; renderAutoChips(); if(auto.on) startAuto(music.on ? musicDownbeat() : undefined);
   });
 }
-$("autoBtn").addEventListener("click", function(){ if(auto.on) stopAuto(); else { showRhyme(); startAuto(); } });
-$("bpmDown").addEventListener("click", function(){ setBpm(auto.bpm - 2); });
-$("bpmUp").addEventListener("click", function(){ setBpm(auto.bpm + 2); });
+$("autoBtn").addEventListener("click", function(){ if(auto.on) stopAuto(); else { showRhyme(); startAuto(music.on ? musicDownbeat() : undefined); } });
+function setBpmLabels(){
+  Array.prototype.forEach.call(document.querySelectorAll(".bpmVal"), function(el){ el.textContent = auto.bpm + " BPM"; });
+}
+Array.prototype.forEach.call(document.querySelectorAll(".bpmBtn"), function(b){
+  b.addEventListener("click", function(){ setBpm(auto.bpm + (+b.getAttribute("data-d"))); });
+});
 $("tapBtn").addEventListener("click", function(){
   var now = performance.now();
   auto.taps = auto.taps.filter(function(t){ return now - t < 2500; });
@@ -2495,10 +2521,189 @@ $("tapBtn").addEventListener("click", function(){
     for(var k = Math.max(1, n - 4); k < n; k++) iv.push(auto.taps[k] - auto.taps[k-1]);
     var avg = iv.reduce(function(a,b){ return a + b; }, 0) / iv.length;
     auto.bpm = Math.max(50, Math.min(180, Math.round(60000 / avg)));
-    $("bpmVal").textContent = auto.bpm + " BPM";
-    if(auto.on) startAuto(now);
+    setBpmLabels();
+    if(music.on) startMusic();
+    else if(auto.on) startAuto(now);
   }
 });
+
+/* ---- beat player (Web Audio, synthesized, offline) ---- */
+var music = { on:false, style:"loop", ctx:null, out:null, noise:null, next:0, step:0, timer:null, endTimer:null, startPerf:0, pulseT:[] };
+var MUSIC_STYLES = {
+  loop:    {name:"Piano loop", how:"A one-man piano vamp: bass on 1 and 3, light chords on 2 and 4, Am · Dm · E7 · Am, over and over. Try 144 BPM for a villain song."},
+  song:    {name:"Piano song", how:"The full shape: soft intro, vamp, bigger vamp, vamp, stop-time stabs (leave the gaps for your punchline), bigger vamp, then one held chord. About a minute at 144 BPM."},
+  boombap: {name:"Boom bap",   how:"Kick, snare and hi-hats for rapping. Try 85–95 BPM."}
+};
+/* Piano song structure, in bars */
+var SONG = [
+  {name:"Intro",     bars:2, kind:"intro", tip:"soft chords, get ready"},
+  {name:"Vamp",      bars:8, kind:"vamp",  tip:"set up the character"},
+  {name:"Bigger",    bars:8, kind:"big",   tip:"hit the hook"},
+  {name:"Vamp",      bars:8, kind:"vamp",  tip:"verse"},
+  {name:"Stop-time", bars:4, kind:"stop",  tip:"one stab per bar, land the punchline in the gaps"},
+  {name:"Bigger",    bars:8, kind:"big",   tip:"hook again, go big"},
+  {name:"Ending",    bars:2, kind:"end",   tip:"hold the last note"}
+];
+var SONG_BARS = SONG.reduce(function(a, s){ return a + s.bars; }, 0);
+function songAt(bar){
+  for(var k = 0, b = 0; k < SONG.length; k++){ if(bar < b + SONG[k].bars) return {sec:SONG[k], i:k, barIn:bar - b}; b += SONG[k].bars; }
+  return null;
+}
+function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function audioInit(){
+  if(music.ctx) return true;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return false;
+  try { if(navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e){}
+  var ctx = music.ctx = new AC();
+  var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  var g = ctx.createGain(); g.gain.value = 0.9; g.connect(comp); comp.connect(ctx.destination); music.out = g;
+  var buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = buf.getChannelData(0);
+  for(var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  music.noise = buf;
+  return true;
+}
+function env(g, t, peak, attack, dur){
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+}
+function pianoNote(m, t, dur, vel){
+  var ctx = music.ctx, f = midiHz(m), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+  lp.type = "lowpass"; lp.frequency.setValueAtTime(Math.min(5200, f * 9), t); lp.frequency.exponentialRampToValueAtTime(Math.max(500, f * 2.2), t + dur);
+  [[1, "triangle", 1], [2, "sine", 0.32], [3, "sine", 0.1]].forEach(function(p){
+    var o = ctx.createOscillator(), og = ctx.createGain();
+    o.type = p[1]; o.frequency.value = f * p[0]; og.gain.value = p[2];
+    o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.05);
+  });
+  g.connect(lp); lp.connect(music.out); env(g, t, vel, 0.006, dur);
+}
+function noiseHit(t, hp, peak, dur, bp){
+  var ctx = music.ctx, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = music.noise; f.type = bp ? "bandpass" : "highpass"; f.frequency.value = hp;
+  s.connect(f); f.connect(g); g.connect(music.out); env(g, t, peak, 0.002, dur);
+  s.start(t); s.stop(t + dur + 0.05);
+}
+function kick(t, vel){
+  var ctx = music.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+  o.connect(g); g.connect(music.out); env(g, t, vel, 0.003, 0.38); o.start(t); o.stop(t + 0.45);
+}
+function snare(t){
+  noiseHit(t, 1800, 0.55, 0.19, true);
+  var ctx = music.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "triangle"; o.frequency.setValueAtTime(200, t); o.frequency.exponentialRampToValueAtTime(150, t + 0.08);
+  o.connect(g); g.connect(music.out); env(g, t, 0.3, 0.002, 0.11); o.start(t); o.stop(t + 0.15);
+}
+/* Am | Dm | E7 | Am  -- root on 1, fifth on 3, chord on 2 and 4 */
+var VAMP = [
+  {root:45, fifth:40, chord:[57,60,64], top:69},
+  {root:38, fifth:45, chord:[57,62,65], top:69},
+  {root:40, fifth:47, chord:[56,62,64], top:68},
+  {root:45, fifth:40, chord:[57,60,64], top:69}
+];
+function chord(c, t, dur, vel, full){ c.chord.concat(full ? [c.top] : []).forEach(function(m){ pianoNote(m, t, dur, vel); }); }
+function pianoStep(kind, barIn, s, t){
+  var c = VAMP[barIn % 4];
+  if(kind === "intro"){
+    var ic = barIn === 0 ? VAMP[0] : VAMP[2];
+    if(s === 4 || s === 12) chord(ic, t, 0.3, 0.13);
+    if(barIn === 1 && s === 14) [52,56].forEach(function(m){ pianoNote(m, t, 0.14, 0.14); });
+  } else if(kind === "vamp"){
+    if(s === 0) pianoNote(c.root, t, 0.55, 0.5);
+    if(s === 8) pianoNote(c.fifth, t, 0.5, 0.42);
+    if(s === 4 || s === 12) chord(c, t, 0.24, 0.2);
+    if(barIn % 4 === 3 && s === 14) [52,56].forEach(function(m){ pianoNote(m, t, 0.14, 0.16); });
+  } else if(kind === "big"){
+    if(s === 0){ pianoNote(c.root, t, 0.6, 0.55); pianoNote(c.root + 12, t, 0.5, 0.3); }
+    if(s === 8){ pianoNote(c.fifth, t, 0.55, 0.48); pianoNote(c.fifth + 12, t, 0.45, 0.26); }
+    if(s === 4 || s === 12) chord(c, t, 0.26, 0.24, true);
+    if(s === 14) chord(c, t, 0.12, 0.14, true);
+  } else if(kind === "stop"){
+    if(s === 0){ pianoNote(c.root, t, 0.4, 0.55); chord(c, t, 0.22, 0.28, true); }
+  } else if(kind === "end"){
+    if(barIn === 0 && (s === 0 || s === 8)){ pianoNote(40, t, 0.5, 0.5); chord(VAMP[2], t, 0.3, 0.28, true); }
+    if(barIn === 1 && s === 0) [33,45,57,60,64,69].forEach(function(m, k){ pianoNote(m, t + k * 0.045, 3.2, k < 2 ? 0.45 : 0.24); });
+  }
+}
+function playStep(step, t){
+  var s = step % 16, bar = Math.floor(step / 16);
+  if(music.style === "loop") pianoStep("vamp", bar, s, t);
+  else if(music.style === "song"){ var at = songAt(bar); if(at) pianoStep(at.sec.kind, at.barIn, s, t); }
+  else {
+    var kicks = (bar % 2 === 0) ? [0, 10] : [0, 3, 10];
+    if(kicks.indexOf(s) !== -1) kick(t, s === 0 ? 0.95 : 0.7);
+    if(s === 4 || s === 12) snare(t);
+    if(s % 2 === 0) noiseHit(t, 7000, s % 4 === 0 ? 0.16 : 0.09, 0.045);
+    if(bar % 4 === 3 && s === 15) noiseHit(t, 7000, 0.08, 0.04);
+  }
+  if(s % 4 === 0){
+    var beat = s / 4, delay = Math.max(0, (t - music.ctx.currentTime) * 1000);
+    music.pulseT.push(setTimeout(function(){ showMusicBeat(bar, beat); }, delay));
+  }
+}
+function showMusicBeat(bar, beat){
+  Array.prototype.forEach.call(document.querySelectorAll("#musicDots span"), function(d, i){
+    d.className = (i === beat ? "lit" : "") + (i === beat && beat === 0 ? " one" : "");
+  });
+  if(music.style === "song"){
+    var at = songAt(bar);
+    if(at){
+      var nx = SONG[at.i + 1];
+      $("musicSection").innerHTML = esc(at.sec.name) + " · bar " + (at.barIn + 1) + " of " + at.sec.bars +
+        "<small>" + esc(at.sec.tip) + (nx ? " · next: " + esc(nx.name) : "") + "</small>";
+    }
+  }
+}
+function scheduler(){
+  var ctx = music.ctx, sixteenth = 60 / auto.bpm / 4;
+  while(music.next < ctx.currentTime + 0.12){
+    if(music.style === "song" && music.step >= SONG_BARS * 16){
+      var left = Math.max(0, (music.next - ctx.currentTime) * 1000);
+      music.endTimer = setTimeout(stopMusic, left + 600);
+      return;
+    }
+    playStep(music.step, music.next);
+    music.next += sixteenth; music.step++;
+  }
+  music.timer = setTimeout(scheduler, 25);
+}
+function clearPulses(){
+  music.pulseT.forEach(clearTimeout); music.pulseT = [];
+  Array.prototype.forEach.call(document.querySelectorAll("#musicDots span"), function(d){ d.className = ""; });
+}
+function startMusic(){
+  if(!audioInit()) return;
+  clearTimeout(music.timer); clearTimeout(music.endTimer); clearPulses();
+  if(music.ctx.state === "suspended") music.ctx.resume();
+  music.on = true; music.step = 0;
+  music.next = music.ctx.currentTime + 0.08;
+  music.startPerf = performance.now() + 80;
+  $("musicBtn").classList.add("live"); $("musicBtn").textContent = "Stop";
+  $("musicSection").innerHTML = "";
+  scheduler();
+  if(auto.on) startAuto(music.startPerf);
+}
+function stopMusic(){
+  clearTimeout(music.timer); clearTimeout(music.endTimer); clearPulses(); music.on = false;
+  $("musicBtn").classList.remove("live"); $("musicBtn").textContent = "Play";
+  $("musicSection").innerHTML = music.style === "song" ? "Press Play to start from the intro." : "";
+}
+/* when the beat is playing, word changes start on its next downbeat */
+function musicDownbeat(){
+  var barMs = 4 * beatMs(), el = performance.now() - music.startPerf;
+  return music.startPerf + Math.max(0, Math.ceil(el / barMs)) * barMs;
+}
+function renderMusicStyles(){
+  var st = MUSIC_STYLES[music.style];
+  $("musicName").textContent = st.name; $("musicHow").textContent = st.how;
+  if(!music.on) $("musicSection").innerHTML = music.style === "song" ? "Press Play to start from the intro." : "";
+  chipRow("musicStyles", "Style", [["loop","Piano loop"],["song","Piano song"],["boombap","Boom bap"]], music.style, function(v){
+    var was = music.style; music.style = v; renderMusicStyles();
+    if(music.on && (v === "song" || was === "song")) startMusic();
+  });
+}
+$("musicBtn").addEventListener("click", function(){ if(music.on) stopMusic(); else startMusic(); });
 document.querySelectorAll(".tab").forEach(function(t){
   t.addEventListener("click", function(){ if(t.getAttribute("data-tab") !== "rhyme" && auto.on) stopAuto(); });
 });
@@ -2632,6 +2837,15 @@ function chipsHTML(ws, cls){
 }
 function drawStepWords(){
   var st = PRACTICE[stepIdx], html = "";
+  if(st.src === "topic"){
+    /* a topic plus words that belong to it: Jobs, Scenes, Characters (10 each); Culture (5, minus its type label) only when 5 is enough */
+    var cands = pools.jobs.concat(pools.scenes, pools.characters, st.n <= 5 ? pools.pop : []).filter(function(x){
+      return x && x.v && (x.v.length - (pools.pop.indexOf(x) !== -1 ? 1 : 0)) >= st.n;
+    });
+    var tp = any(cands), rel = pools.pop.indexOf(tp) !== -1 ? tp.v.slice(1) : tp.v;
+    html = '<div class="wlabel">' + esc(st.label) + '</div>' + chipsHTML([tp.s], "target") +
+           '<div class="wlabel">Related words</div>' + chipsHTML(pickN(rel, st.n));
+  } else
   if(st.src === "refs") html = '<div class="wlabel">' + esc(st.label) + '</div>' + chipsHTML(pickN(pools.references, st.n));
   else if(st.src === "words") html = '<div class="wlabel">' + esc(st.label) + '</div>' + chipsHTML(drawWords(st.n));
   else if(st.src === "topics") html = '<div class="wlabel">' + esc(st.label) + '</div>' + chipsHTML(pickN(pools.jobs.concat(pools.pop.filter(function(x){ return x && x.v; })), st.n));
@@ -2669,7 +2883,7 @@ function goStep(i){
   $("stepBack").disabled = stepIdx === 0;
   $("stepNext").disabled = stepIdx === PRACTICE.length - 1;
   $("stepNext").textContent = stepIdx === PRACTICE.length - 1 ? "Last step" : "Next step";
-  $("stepRedraw").textContent = st.src === "battle" ? "New matchup \u21bb" : "New words \u21bb";
+  $("stepRedraw").textContent = st.src === "battle" ? "New matchup \u21bb" : st.src === "topic" ? "New topic \u21bb" : "New words \u21bb";
   renderStepPills(); drawStepWords();
 }
 $("stepBack").addEventListener("click", function(){ goStep(stepIdx - 1); });
@@ -2719,7 +2933,7 @@ document.querySelectorAll("[data-add]").forEach(function(b){
 });
 
 /* ---- init ---- */
-renderRhymeChips(); renderAutoChips(); showRef(); goStep(0); showPop(); showRhyme(); showVowel(); showJob(); showFlow(); drawSchemeWords(); showScene(); showCharacter(); showWorld();
+renderRhymeChips(); renderAutoChips(); renderMusicStyles(); showRef(); goStep(0); showPop(); showRhyme(); showVowel(); showJob(); showFlow(); drawSchemeWords(); showScene(); showCharacter(); showWorld();
 
 })();
 </script>
