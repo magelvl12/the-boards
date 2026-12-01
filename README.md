@@ -36,9 +36,11 @@ No network calls and no storage, so it works fully offline. Phone-first.
 ## RhymeFlow
 
 A freestyle-rap variant of The Boards, in its own file. Practice drills run in
-order (free association through rap battles), plus a random word generator
-that can auto-advance on the beat, vowel-sound (assonance) drills, jobs,
-culture references, and rhyme schemes.
+order (free association through rap battles, with topic drills that hand you a
+topic plus related words), plus a random word generator that can auto-advance
+on the beat, a Music tab with synthesized beats (piano loop, a structured piano
+song, boom bap), vowel-sound (assonance) drills, jobs, culture references, and
+rhyme schemes.
 
 **Play it:** https://magelvl12.github.io/the-boards/rhymeflow.html
 
