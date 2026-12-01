@@ -43,3 +43,23 @@ culture references, and rhyme schemes.
 **Play it:** https://magelvl12.github.io/the-boards/rhymeflow.html
 
 Same rules as The Boards: one HTML file, no dependencies, no network, no storage.
+
+## Master Musical
+
+A practice app for improvised musical theater: hooks, song structure, and
+singing on any subject. Lives in its own folder with a `songs/` subfolder of
+Suno instrumentals.
+
+| Tab | What it gives you |
+| --- | --- |
+| Songs | 7 instrumentals with live HOOK / VERSE cues counted from each track's beat, plus a song prompt |
+| Song Draw | A song type, a singer, a subject and the singer's relationship to it, + 10 words |
+| Hook Lab | A subject and a hook recipe (twist a saying, rule, want, order, obsession) with a 10-second timer |
+| Home Vowel | Any hook word's rhymes, longer landings and same-vowel words, from a built-in 10,600-word dictionary |
+| Craft | Song structure, hook recipes and verse jobs |
+
+**Play it:** https://magelvl12.github.io/the-boards/master-musical/
+
+Unlike The Boards and RhymeFlow, the songs are separate files (one HTML file
+would be ~20 MB). A small service worker caches each song after its first play
+so the app works offline afterward.
