@@ -83,8 +83,12 @@
     font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--paper)}
 
   /* ---- practice ---- */
-  .steps{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;margin:0 0 14px}
-  .step{width:27px;height:27px;padding:0;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink-soft);
+  .steps{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 14px}
+  .steprow{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .pillrow{display:flex;gap:3px;justify-content:center}
+  .rowlabel{font-family:var(--sans);font-size:12px;font-weight:700;color:var(--ink-soft)}
+  .letters{display:flex;justify-content:center;gap:clamp(6px,2.5vw,14px);margin-top:16px;font-family:var(--serif);font-size:clamp(40px,11vw,60px);line-height:1;color:var(--crimson)}
+  .step{width:28px;height:28px;padding:0;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink-soft);
     font-family:var(--sans);font-weight:800;font-size:13px;cursor:pointer}
   .step.seen{border-color:var(--gold);color:var(--gold)}
   .step.on{background:var(--crimson);border-color:var(--crimson);color:var(--on-gold)}
@@ -144,7 +148,7 @@
   </nav>
 
   <section id="practice" class="on">
-    <p class="blurb">Eleven drills in order. Work down the list, and skip ahead or go back whenever you want.</p>
+    <p class="blurb">Two rows of drills: Basics, then Advanced. Work down the list, and skip ahead or go back whenever you want.</p>
     <div class="steps" id="stepPills"></div>
     <div class="card">
       <div class="eyebrow" id="stepCount">Step 1 of 10</div>
@@ -2276,6 +2280,8 @@ var RHYME_PAIRS = [["shove", "glove"], ["love", "dove"], ["part", "cart"], ["tar
 var BATTLE_RIVALS = [["Ketchup", "Mustard"], ["iPhone", "Android"], ["Coke", "Pepsi"], ["Crocs", "Uggs"], ["Pancakes", "Waffles"], ["Domino's", "Pizza Hut"], ["The alarm clock", "The snooze button"], ["The microwave", "The oven"], ["The stairs", "The elevator"], ["A fork", "A spork"], ["A pen", "A pencil"], ["Red Bull", "Starbucks"], ["A Hot Pocket", "A Lunchable"], ["A VHS tape", "A DVD"], ["A vinyl record", "Spotify"], ["A flip phone", "A smartphone"], ["Netflix", "The cable box"], ["An umbrella", "A raincoat"], ["The shower", "The bath"], ["The dishwasher", "The sink"], ["A fanny pack", "A backpack"], ["A Roomba", "A broom"], ["A Tesla", "A horse and buggy"], ["A paper map", "The GPS"], ["A calculator", "An abacus"], ["A treadmill", "The couch"], ["Tupperware", "A Ziploc bag"], ["Gum", "Breath mints"], ["Duct tape", "WD-40"], ["A Bluetooth speaker", "A boombox"], ["An air fryer", "A deep fryer"], ["The ice cream truck", "The food truck"], ["A sock", "The dryer"], ["The TV remote", "The couch cushions"], ["The office printer", "Your deadline"], ["A Furby", "A Tamagotchi"], ["Charmin", "Cottonelle"], ["The Easter Bunny", "The Tooth Fairy"], ["A lawn mower", "A goat"], ["Cereal", "Milk"], ["A Peep", "A Cadbury Egg"], ["Candy corn", "A Snickers"], ["Sunscreen", "The sun"], ["A smoke detector", "A burnt bagel"], ["Wi-Fi", "A dead zone"], ["A parking ticket", "The windshield wiper"], ["A Swiffer", "A mop"], ["Velcro", "Shoelaces"], ["Bubble wrap", "Packing peanuts"], ["A Keurig", "A French press"]];
 var BATTLE_OBJECTS = ["A Roomba", "A lava lamp", "A fidget spinner", "A Slinky", "A rubber duck", "A garden gnome", "A traffic cone", "A parking meter", "A vending machine", "A shopping cart", "A plastic lawn flamingo", "A Magic 8 Ball", "A Rubik's Cube", "A whoopee cushion", "A snow globe", "A toaster", "A waffle iron", "A blender", "A George Foreman grill", "A Crock-Pot", "A fridge magnet", "A ceiling fan", "A disco ball", "A karaoke machine", "A pager", "A Game Boy", "A USB stick", "A fax machine", "A stapler", "A paper clip", "A Post-it note", "A calculator watch", "A Sharpie", "A hot glue gun", "A pool noodle", "A lawn chair", "A hammock", "A kiddie pool", "A leaf blower", "A weed whacker", "A doorbell camera", "A welcome mat", "A hot tub", "A garden hose", "A scrunchie", "A tube sock", "A Snuggie", "A bathrobe", "A shower cap", "A loofah", "An electric toothbrush", "A plunger", "A toilet seat", "A bowling pin", "A ping-pong ball", "A Frisbee", "A pogo stick", "A hula hoop", "A skateboard", "A unicycle", "A golf cart", "A Zamboni", "A corn dog", "Gas station sushi", "A bag of Doritos", "A Costco hot dog", "A burrito", "A rotisserie chicken", "A fruitcake", "A jar of mayo", "A can of Spam", "A pickle", "A Juicebox", "A Capri Sun", "A bobblehead", "An inflatable tube man", "A mall kiosk", "A karaoke mic", "A trophy for participation", "A self-checkout machine", "A hotel ice machine", "A gumball machine", "A claw machine", "A lava cake", "A rotary phone"];
 
+var WORDPLAY = [{"s": "Book", "v": ["chapter", "page", "cover to cover", "spine", "table of contents", "bookmark", "plot twist", "shelf life", "bound", "read between the lines"]}, {"s": "Clock", "v": ["hands", "face", "tick", "tock", "alarm", "wound up", "second hand", "overtime", "on the clock", "time's up"]}, {"s": "Car", "v": ["engine", "brakes", "drive", "gas", "horn", "steering", "trunk", "spare tire", "rearview", "park it"]}, {"s": "Phone", "v": ["ring", "call", "dial", "screen", "charger", "text", "signal", "hang up", "on hold", "low battery"]}, {"s": "Bank", "v": ["vault", "deposit", "interest", "balance", "check", "loan", "teller", "withdraw", "statement", "break the bank"]}, {"s": "Baseball", "v": ["home run", "strike out", "pitch", "curveball", "dugout", "bases loaded", "foul", "catch", "walk", "out of the park"]}, {"s": "Oven", "v": ["preheat", "bake", "rack", "timer", "burn", "crust", "rise", "roast", "hot", "half-baked"]}, {"s": "Light bulb", "v": ["bright", "watt", "switch", "flicker", "socket", "dim", "glow", "burned out", "lit", "bright idea"]}, {"s": "Tree", "v": ["branch", "roots", "leaves", "trunk", "bark", "sap", "seed", "shade", "log", "family tree"]}, {"s": "Shoe", "v": ["sole", "heel", "tongue", "lace", "step", "kick", "walk", "size", "fit", "in my shoes"]}, {"s": "Mirror", "v": ["reflect", "image", "glass", "crack", "smudge", "vanity", "double", "flip", "face", "seven years bad luck"]}, {"s": "Pizza", "v": ["slice", "crust", "topping", "cheesy", "sauce", "pie", "delivery", "box", "oven", "extra"]}, {"s": "Camera", "v": ["shoot", "focus", "flash", "zoom", "snapshot", "lens", "film", "exposure", "frame", "picture this"]}, {"s": "Map", "v": ["route", "compass", "legend", "scale", "north", "key", "pinpoint", "lost", "off the map", "X marks the spot"]}, {"s": "Bed", "v": ["sheets", "pillow", "covers", "rest", "nap", "frame", "spread", "springs", "wake up", "made your bed"]}, {"s": "Mailbox", "v": ["stamp", "letter", "address", "package", "deliver", "post", "return to sender", "seal", "junk", "first class"]}, {"s": "Guitar", "v": ["strings", "pick", "chord", "strum", "neck", "tune", "fret", "bridge", "riff", "pluck"]}, {"s": "Piano", "v": ["keys", "sharp", "flat", "pedal", "notes", "scale", "grand", "bench", "chords", "play by ear"]}, {"s": "Ladder", "v": ["climb", "step", "rung", "top", "fall", "reach", "rise", "support", "heights", "climb the ladder"]}, {"s": "Candle", "v": ["wick", "flame", "wax", "melt", "burn", "light", "flicker", "scent", "blow out", "burn at both ends"]}, {"s": "Balloon", "v": ["pop", "float", "string", "inflate", "air", "burst", "rise", "deflate", "helium", "let go"]}, {"s": "Coffee", "v": ["brew", "grind", "beans", "roast", "cup", "jolt", "perk", "bitter", "shot", "wake up"]}, {"s": "Knife", "v": ["blade", "edge", "cut", "sharp", "slice", "point", "handle", "dull", "cut it close", "cutting edge"]}, {"s": "Bridge", "v": ["cross", "span", "toll", "over", "connect", "suspend", "gap", "burn bridges", "troll", "water under the bridge"]}, {"s": "Boat", "v": ["sail", "anchor", "dock", "row", "deck", "captain", "sink", "float", "rock the boat", "ship"]}, {"s": "Rope", "v": ["knot", "tie", "pull", "tug", "loop", "slack", "twist", "rope in", "end of my rope", "learn the ropes"]}, {"s": "Door", "v": ["knock", "open", "close", "handle", "lock", "key", "hinge", "frame", "foot in the door", "show you the door"]}, {"s": "Key", "v": ["lock", "unlock", "open", "turn", "chain", "copy", "code", "key signature", "low-key", "keys to the city"]}, {"s": "Paper", "v": ["sheet", "fold", "crease", "print", "write", "rip", "stack", "cut", "paper trail", "on paper"]}, {"s": "Pen", "v": ["ink", "write", "sign", "cap", "click", "point", "stroke", "bleed", "pen pal", "the pen is mightier"]}, {"s": "Chair", "v": ["seat", "legs", "back", "arms", "sit", "stand", "chairman", "musical chairs", "pull up a chair", "on the edge of my seat"]}, {"s": "Table", "v": ["legs", "top", "set", "turn the tables", "on the table", "under the table", "round", "flip", "head of the table", "spread"]}, {"s": "Window", "v": ["glass", "pane", "frame", "view", "open", "shut", "blinds", "crack", "sill", "window of opportunity"]}, {"s": "Basketball", "v": ["dribble", "shoot", "rebound", "dunk", "pass", "assist", "swish", "foul", "court", "full-court press"]}, {"s": "Football", "v": ["kickoff", "touchdown", "huddle", "tackle", "fumble", "pass", "blitz", "field goal", "sack", "Hail Mary"]}, {"s": "Train", "v": ["track", "station", "conductor", "ticket", "caboose", "on track", "derail", "express", "all aboard", "loco motion"]}, {"s": "Egg", "v": ["shell", "yolk", "crack", "scramble", "hatch", "fried", "nest", "hard-boiled", "walking on eggshells", "egghead"]}, {"s": "Bread", "v": ["loaf", "crumb", "slice", "toast", "dough", "rise", "crust", "bake", "breadwinner", "bread and butter"]}, {"s": "Dollar bill", "v": ["green", "bill", "cash", "change", "break", "fold", "tender", "bucks", "paper", "make it rain"]}, {"s": "Computer", "v": ["mouse", "keyboard", "screen", "crash", "boot", "virus", "save", "delete", "memory", "log on"]}, {"s": "Bicycle", "v": ["pedal", "chain", "gear", "wheel", "spoke", "handlebars", "kickstand", "ride", "balance", "shift"]}, {"s": "Tire", "v": ["tread", "rubber", "flat", "pump", "spare", "rotate", "inflate", "blowout", "burn rubber", "tired"]}, {"s": "Fishing rod", "v": ["reel", "bait", "hook", "line", "sinker", "catch", "cast", "nibble", "lure", "hook, line and sinker"]}, {"s": "Garden", "v": ["seed", "grow", "weed", "soil", "bloom", "root", "plant", "dig", "rake", "harvest"]}, {"s": "Honey", "v": ["sweet", "bee", "hive", "sticky", "comb", "buzz", "pour", "jar", "drip", "honey, I'm home"]}, {"s": "Ice", "v": ["cold", "melt", "freeze", "slip", "cube", "chill", "crack", "frost", "break the ice", "on thin ice"]}, {"s": "Fire", "v": ["flame", "spark", "burn", "smoke", "heat", "ash", "blaze", "fuel", "fire away", "you're fired"]}, {"s": "Hammer", "v": ["nail", "pound", "hit", "claw", "handle", "swing", "build", "drive", "nailed it", "hammer time"]}, {"s": "Shirt", "v": ["collar", "button", "sleeve", "pocket", "tuck", "iron", "wrinkle", "stain", "off my back", "keep your shirt on"]}, {"s": "Hat", "v": ["brim", "cap", "top", "tip", "crown", "band", "hat trick", "hats off", "old hat", "hat in hand"]}, {"s": "Glasses", "v": ["lens", "frame", "focus", "vision", "clear", "blur", "bridge", "see", "20/20", "rose-colored"]}, {"s": "Deck of cards", "v": ["deal", "shuffle", "ace", "king", "queen", "joker", "hand", "bluff", "all in", "play your cards right"]}, {"s": "Dice", "v": ["roll", "snake eyes", "odds", "chance", "luck", "seven", "bet", "toss", "the house", "roll the dice"]}, {"s": "Chess", "v": ["check", "mate", "king", "queen", "pawn", "knight", "rook", "bishop", "move", "stalemate"]}, {"s": "Elevator", "v": ["up", "down", "floor", "button", "lift", "shaft", "doors", "ground floor", "going up", "top floor"]}, {"s": "Microphone", "v": ["mic drop", "check", "sound", "stand", "feedback", "cord", "amp", "volume", "echo", "on the mic"]}, {"s": "Battery", "v": ["charge", "power", "drain", "dead", "juice", "plus", "minus", "recharge", "low", "energized"]}, {"s": "Sandwich", "v": ["bread", "layers", "stack", "bite", "club", "sub", "hero", "wrap", "double-decker", "sandwiched"]}, {"s": "Magnet", "v": ["pull", "attract", "stick", "repel", "pole", "north", "south", "charge", "field", "magnetic"]}, {"s": "Umbrella", "v": ["rain", "cover", "open", "close", "shade", "handle", "shelter", "spokes", "under my umbrella", "storm"]}];
+
 var PRACTICE = [
   {t:"Nonsense free association", p:"", d:"Rap nonstop and connect these three however you can. Sense is optional; momentum isn't.", src:"refs", n:3, label:"Connect these"},
   {t:"Setup, punchline", p:"AA", d:"Bar 1 sets it up. Bar 2 lands the punchline on the rhyme.", src:"words", n:4, label:"Work these in"},
@@ -2287,8 +2293,13 @@ var PRACTICE = [
   {t:"Embedding", p:"AA", d:"End your two bars on the rhyme pair. Bury the target word inside a bar so it lands without stopping the flow.", src:"embed", n:1, label:"Bury this word"},
   {t:"Topic-based bars", p:"", d:"Pick one as your topic and use the rest as fuel.", src:"refs", n:5, label:"Your material"},
   {t:"Limericks", p:"AABBA", d:"Bars 1, 2 and 5 are long and rhyme. Bars 3 and 4 are short and quick. The last bar is the punchline.", src:"topics", n:3, label:"Pick a topic"},
-  {t:"Rap battle", p:"", d:"You're the first one. Four bars dissing your opponent, then switch sides and hit back.", src:"battle", n:2, label:"Tonight's matchup"}
+  {row:"adv", t:"Alphabet rap", p:"", d:"Rap through these letters in order. Hit at least one strong word for each letter and keep it moving. Stuck? Rhyme off the last word and push to the next letter.", src:"alpha", n:6, label:"Your letters"},
+  {row:"adv", t:"Rap battle", p:"", d:"You're the first one. Four bars dissing your opponent, then switch sides and hit back.", src:"battle", n:2, label:"Tonight's matchup"},
+  {row:"adv", t:"Word play", p:"", d:"Milk each object for double meanings. A book gives you: \u201cI see a table of contents, but you gotta get on my same page.\u201d Use its parts and its phrases.", src:"wordplay", n:4, label:"Your objects"}
 ];
+var ALPHA_GROUPS = ["ABCDEF","GHIJKL","MNOPQR","STUVWX","UVWXYZ"];
+var alphaIdx = 0;
+
 var SCHEMES = [
   {k:"AA", p:"AA", n:"Couplet", d:"Two bars, one rhyme. Land it and walk off.", ex:["I showed up late but I came with the {heat},","your whole crew folding like a fitted {sheet}."]},
   {k:"AABB", p:"AABB", n:"Paired couplets", d:"Two couplets back to back. The rhyme never makes you wait.", ex:["I pull up to the party in a borrowed {car},","tell everybody that I'm basically a {star}.","The valet knows the truth but he's keeping it {quiet} —","I tipped him in coupons, man, you gotta {try it}."]},
@@ -2863,11 +2874,35 @@ function drawStepWords(){
     html = '<div class="wlabel">' + esc(st.label) + '</div>' + chipsHTML([m[0]], "target") +
            '<div class="vs">vs</div>' + chipsHTML([m[1]]);
   }
+  else if(st.src === "alpha"){
+    html = '<div class="wlabel">Pick a run</div><div class="chips" style="margin:4px 0 0">' +
+      ALPHA_GROUPS.map(function(g, i){ return '<button class="chip' + (i === alphaIdx ? " on" : "") + '" data-a="' + i + '">' + g[0] + "\u2013" + g[5] + '</button>'; }).join("") +
+      '</div><div class="letters">' + ALPHA_GROUPS[alphaIdx].split("").map(function(L){ return '<span>' + L + '</span>'; }).join("") + '</div>';
+  }
+  else if(st.src === "wordplay"){
+    var objs = pickN(WORDPLAY, st.n).map(function(s){ for(var k = 0; k < WORDPLAY.length; k++) if(WORDPLAY[k].s === s) return WORDPLAY[k]; });
+    html = '<div class="wlabel">' + esc(st.label) + '</div>' + chipsHTML(objs.map(function(o){ return o.s; }), "target") +
+      '<div class="flowctl" style="margin-top:14px"><button id="wpHelpBtn">Helper words</button></div>' +
+      '<div id="wpHelp" style="display:none">' + objs.map(function(o){
+        return '<div class="wlabel">' + esc(o.s) + '</div><div class="def" style="margin-top:2px">' +
+          o.v.map(function(w){ return '<span class="vword">' + esc(w) + '</span>'; }).join("") + '</div>';
+      }).join("") + '</div>';
+  }
   $("stepWords").innerHTML = html;
+  if(st.src === "alpha") Array.prototype.forEach.call(document.querySelectorAll("#stepWords [data-a]"), function(b){
+    b.addEventListener("click", function(){ alphaIdx = +b.getAttribute("data-a"); drawStepWords(); });
+  });
+  if(st.src === "wordplay") $("wpHelpBtn").addEventListener("click", function(){ $("wpHelp").style.display = ""; this.style.display = "none"; });
 }
 function renderStepPills(){
-  $("stepPills").innerHTML = PRACTICE.map(function(s, i){
-    return '<button class="step' + (i === stepIdx ? " on" : stepSeen[i] ? " seen" : "") + '" data-i="' + i + '" aria-label="Step ' + (i+1) + ': ' + esc(s.t) + '">' + (i+1) + '</button>';
+  var rows = [["basic", "Basics"], ["adv", "Advanced"]];
+  $("stepPills").innerHTML = rows.map(function(r){
+    var n = 0;
+    return '<div class="steprow"><span class="rowlabel">' + r[1] + '</span><div class="pillrow">' + PRACTICE.map(function(s, i){
+      if((s.row || "basic") !== r[0]) return "";
+      n++;
+      return '<button class="step' + (i === stepIdx ? " on" : stepSeen[i] ? " seen" : "") + '" data-i="' + i + '" aria-label="' + r[1] + ' ' + n + ': ' + esc(s.t) + '">' + n + '</button>';
+    }).join("") + '</div></div>';
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("#stepPills .step"), function(b){
     b.addEventListener("click", function(){ goStep(+b.getAttribute("data-i")); });
@@ -2876,19 +2911,24 @@ function renderStepPills(){
 function goStep(i){
   stepIdx = Math.max(0, Math.min(PRACTICE.length - 1, i)); stepSeen[stepIdx] = true;
   var st = PRACTICE[stepIdx];
-  $("stepCount").textContent = "Step " + (stepIdx + 1) + " of " + PRACTICE.length;
+  var row = st.row || "basic", inRow = PRACTICE.filter(function(s){ return (s.row || "basic") === row; });
+  $("stepCount").textContent = (row === "adv" ? "Advanced" : "Basics") + " \u00b7 step " + (inRow.indexOf(st) + 1) + " of " + inRow.length;
   $("stepTitle").textContent = st.t;
   $("stepPattern").innerHTML = st.p ? patternHTML(st.p) : "";
   $("stepHow").textContent = st.d;
   $("stepBack").disabled = stepIdx === 0;
   $("stepNext").disabled = stepIdx === PRACTICE.length - 1;
   $("stepNext").textContent = stepIdx === PRACTICE.length - 1 ? "Last step" : "Next step";
-  $("stepRedraw").textContent = st.src === "battle" ? "New matchup \u21bb" : st.src === "topic" ? "New topic \u21bb" : "New words \u21bb";
+  $("stepRedraw").textContent = st.src === "battle" ? "New matchup \u21bb" : st.src === "topic" ? "New topic \u21bb" :
+    st.src === "alpha" ? "Next letters \u21bb" : st.src === "wordplay" ? "New objects \u21bb" : "New words \u21bb";
   renderStepPills(); drawStepWords();
 }
 $("stepBack").addEventListener("click", function(){ goStep(stepIdx - 1); });
 $("stepNext").addEventListener("click", function(){ goStep(stepIdx + 1); });
-$("stepRedraw").addEventListener("click", drawStepWords);
+$("stepRedraw").addEventListener("click", function(){
+  if(PRACTICE[stepIdx].src === "alpha") alphaIdx = (alphaIdx + 1) % ALPHA_GROUPS.length;
+  drawStepWords();
+});
 
 /* ---- tabs ---- */
 document.querySelectorAll(".tab").forEach(function(t){
