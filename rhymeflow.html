@@ -157,7 +157,8 @@
       <div class="def" id="stepHow"></div>
       <div id="stepWords"></div>
     </div>
-    <div class="flowctl"><button id="stepRedraw">New words ↻</button></div>
+    <div class="flowctl"><button id="stepRedraw">New words ↻</button><button id="stepHelp" style="display:none">Helper words</button></div>
+    <div id="stepExtra"></div>
     <div class="stepnav"><button id="stepBack">Back</button><button class="next" id="stepNext">Next step</button></div>
   </section>
 
@@ -2848,7 +2849,7 @@ function chipsHTML(ws, cls){
   return ws.map(function(w){ return '<span class="vword big' + (cls ? " " + cls : "") + '">' + esc(w) + '</span>'; }).join("");
 }
 function drawStepWords(){
-  var st = PRACTICE[stepIdx], html = "";
+  var st = PRACTICE[stepIdx], html = "", extra = "";
   if(st.src === "topic"){
     /* a topic plus words that belong to it: Jobs, Scenes, Characters (10 each); Culture (5, minus its type label) only when 5 is enough */
     var cands = pools.jobs.concat(pools.scenes, pools.characters, st.n <= 5 ? pools.pop : []).filter(function(x){
@@ -2883,8 +2884,8 @@ function drawStepWords(){
   else if(st.src === "wordplay"){
     var objs = pickN(WORDPLAY, st.n).map(function(s){ for(var k = 0; k < WORDPLAY.length; k++) if(WORDPLAY[k].s === s) return WORDPLAY[k]; });
     html = '<div class="wlabel">' + esc(st.label) + '</div>' + chipsHTML(objs.map(function(o){ return o.s; }), "target") +
-      '<div class="flowctl" style="margin-top:14px"><button id="wpHelpBtn">Helper words</button></div>' +
-      '<div id="wpHelp" style="display:none">' + objs.map(function(o){
+      '<div class="flowctl" style="margin-top:14px"><button id="wpNew">New objects \u21bb</button></div>';
+    extra = '<div id="wpHelp" class="card" style="display:none;margin-top:12px;padding:16px">' + objs.map(function(o){
         return '<div class="wlabel">' + esc(o.s) + '</div><div class="def" style="margin-top:2px">' +
           o.v.map(function(w){ return '<span class="vword">' + esc(w) + '</span>'; }).join("") + '</div>';
       }).join("") + '</div>';
@@ -2893,7 +2894,12 @@ function drawStepWords(){
   if(st.src === "alpha") Array.prototype.forEach.call(document.querySelectorAll("#stepWords [data-a]"), function(b){
     b.addEventListener("click", function(){ alphaIdx = +b.getAttribute("data-a"); drawStepWords(); });
   });
-  if(st.src === "wordplay") $("wpHelpBtn").addEventListener("click", function(){ $("wpHelp").style.display = ""; this.style.display = "none"; });
+  $("stepExtra").innerHTML = extra;
+  var wp = st.src === "wordplay";
+  $("stepRedraw").style.display = wp ? "none" : "";
+  $("stepHelp").style.display = wp ? "" : "none";
+  $("stepHelp").textContent = "Helper words";
+  if(wp) $("wpNew").addEventListener("click", drawStepWords);
 }
 function renderStepPills(){
   var rows = [["basic", "Basics"], ["adv", "Advanced"]];
@@ -2926,6 +2932,12 @@ function goStep(i){
 }
 $("stepBack").addEventListener("click", function(){ goStep(stepIdx - 1); });
 $("stepNext").addEventListener("click", function(){ goStep(stepIdx + 1); });
+$("stepHelp").addEventListener("click", function(){
+  var box = $("wpHelp"); if(!box) return;
+  var open = box.style.display === "none";
+  box.style.display = open ? "" : "none";
+  this.textContent = open ? "Hide helper words" : "Helper words";
+});
 $("stepRedraw").addEventListener("click", function(){
   if(PRACTICE[stepIdx].src === "alpha") alphaIdx = (alphaIdx + 1) % ALPHA_GROUPS.length;
   drawStepWords();
