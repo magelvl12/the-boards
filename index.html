@@ -44,6 +44,29 @@
   .def .ex{display:block;margin-top:10px;font-style:italic;color:var(--crimson)}
   .def .play{font-style:italic;color:var(--gold)}
 
+  /* ---- practice steps ---- */
+  .steps{display:flex;justify-content:center;margin:0 0 16px}
+  .pillrow{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+  .step{width:30px;height:30px;padding:0;flex:none;border-radius:50%;border:1px solid var(--line);
+    background:transparent;color:var(--ink-soft);font-family:var(--sans);font-weight:800;font-size:13px;cursor:pointer}
+  .step.seen{border-color:var(--gold);color:var(--gold)}
+  .step.on{background:var(--crimson);border-color:var(--crimson);color:var(--paper)}
+  .pattern{font-family:var(--sans);font-weight:800;font-size:clamp(22px,6vw,30px);letter-spacing:.16em;margin-top:12px}
+  .pattern:empty{display:none}
+  .pattern .gap{display:inline-block;width:.6em}
+  .wlabel{font-family:var(--sans);font-size:13px;font-weight:700;color:var(--gold);margin:20px 0 4px;letter-spacing:.04em}
+  .vword.big{font-size:17px;font-weight:700;padding:9px 15px}
+  .vword.target{background:var(--crimson);border-color:var(--crimson);color:var(--paper)}
+  .pcmodes{margin-top:6px;font-family:var(--sans);font-weight:800;letter-spacing:.06em;font-size:20px}
+  .pcmodes .praise{color:var(--green)}
+  .pcmodes .slash{color:var(--ink-soft);margin:0 10px}
+  .pcmodes .curse{color:var(--crimson-2)}
+  .becomeline{font-family:var(--serif);font-size:clamp(20px,5vw,28px);line-height:1.35;margin-top:4px}
+  .stepnav{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:22px}
+  .stepnav .next{margin:0}
+  #stepBack{font-family:var(--sans);font-size:16px;font-weight:800;padding:14px 26px;border:1px solid var(--line);
+    border-radius:999px;background:transparent;color:var(--ink-soft);cursor:pointer}
+  #stepBack:disabled{opacity:.35;cursor:default}
   .charge .mode{font-family:var(--sans);font-weight:800;letter-spacing:.06em}
   .charge .mode.praise{color:var(--green)}
   .charge .mode.curse{color:var(--crimson-2)}
@@ -176,22 +199,18 @@
   </section>
 
   <section id="flow">
-    <p class="blurb">Pick a scheme, draw four words, build the stanza. The letters tell you which line endings must match.</p>
-    <div class="chips" id="schemeChips"></div>
+    <p class="blurb">Numbered drills. Work down the list, or jump to whichever you need.</p>
+    <div class="steps" id="stepPills"></div>
     <div class="card">
-      <div class="eyebrow" id="schemeName">—</div>
-      <div id="schemeLines" style="margin:14px 0 4px"></div>
-      <div class="def" id="schemeNote" style="max-width:620px"></div>
-      <div id="schemeExample" style="display:none;margin-top:18px;border-top:1px solid var(--dim);padding-top:16px"></div>
+      <div class="eyebrow" id="stepCount">Step 1 of 8</div>
+      <p class="prompt" id="stepTitle" style="font-size:clamp(28px,7vw,42px)">—</p>
+      <div class="pattern" id="stepPattern"></div>
+      <div class="def" id="stepHow" style="max-width:620px"></div>
+      <div id="stepWords"></div>
     </div>
-    <div class="flowctl"><button id="schemeExBtn">Show example ↓</button></div>
-    <div class="card">
-      <div class="eyebrow">Four words to work in</div>
-      <div class="def" id="schemeWords" style="max-width:620px;min-height:34px"></div>
-    </div>
-    <div class="flowctl">
-      <button id="schemeWordsBtn">Draw 4 words ↻</button>
-    </div>
+    <div class="flowctl"><button id="stepRedraw">New words ↻</button><button id="stepHelp" style="display:none">Helper words</button></div>
+    <div id="stepExtra"></div>
+    <div class="stepnav"><button id="stepBack">Back</button><button class="next" id="stepNext">Next step</button></div>
   </section>
 
   <section id="scenes">
@@ -2193,20 +2212,6 @@ var SCENES = [
   {s:"A very serious pillow fort under construction", v:["the blueprint","load-bearing","the entrance","reinforcement","the couch cushions","the blanket roof","the flashlight","the perimeter","the vote","the fortress"]}
 ];
 
-var SCHEMES = [
-  {k:"AA", p:"AA", n:"Couplet", d:"Two lines, one rhyme. The scene-ender \u2014 land it and walk off.", ex:["Then get thee hence, and trouble me no {more},","For I have swept thy footprints from my {floor}."]},
-  {k:"AABB", p:"AABB", n:"Paired couplets", d:"Two couplets back to back. Easiest four-line shape; the rhyme never waits.", ex:["My uncle keeps a ledger by the {bed},","And counts the living slower than the {dead}.","He says a man is measured by his {debts},","And pays me nothing but his old {regrets}."]},
-  {k:"ABAB", p:"ABAB", n:"Alternating (cross rhyme)", d:"Lines 1 and 3, lines 2 and 4. The Shakespeare sonnet quatrain \u2014 you must hold a rhyme in reserve for a whole line.", ex:["I came to Venice with an empty {purse},","And found the city richer than its {fame}.","I leave with gold, and something rather {worse} \u2014","A merchant's habit and a merchant's {name}."]},
-  {k:"ABBA", p:"ABBA", n:"Enclosed (envelope)", d:"The B pair sits inside the A pair. Line 4 has to reach all the way back to line 1.", ex:["Thou swore the orchard would be mine in {spring},","And spring has come, and brought me only {rain},","And every bough stands empty as my {brain},","And still I wait beneath the barren {thing}."]},
-  {k:"ABCB", p:"ABCB", n:"Ballad", d:"Only 2 and 4 rhyme. The most forgiving scheme live \u2014 two free lines to think in.", ex:["The miller's daughter went to {town}","Upon a Tuesday {morn},","She carried eggs and came back {home}","With both her pockets {torn}."]},
-  {k:"AABA", p:"AABA", n:"Rubaiyat", d:"Three rhymes with one odd line out. The C-slot is your breathing room.", ex:["The tavern door swings open to the {night},","And every man within is painted {bright},","But I have drunk my shilling into {dust},","And stumble homeward by another's {light}."]},
-  {k:"AAAA", p:"AAAA", n:"Monorhyme", d:"Four lines, one sound. Brutal. Pick a rhyme family with depth or you die on line 3.", ex:["They took my land, they took my father's {crown},","They burned the mill, they burned the market {town},","They tore the very banners sideways {down},","And left me weeping in my mother's {gown}."]},
-  {k:"AABBA", p:"AABBA", n:"Limerick", d:"Five lines. The BB pair is short; A returns for the punchline.", ex:["There once was a duke of {Dundee},","Who swore he was happy and {free},","But his wife kept a {list}","Of each promise he'd {missed},","And it ran to a volume and {three}."]},
-  {k:"ABABCC", p:"ABABCC", n:"Venus and Adonis stanza", d:"Shakespeare's own six-line stanza \u2014 a cross-rhymed quatrain, then a couplet to slam it shut.", ex:["She bade him stay; he answered with a {bow},","And turned his horse toward the darkening {wood}.","She called again \u2014 he did not hear her {now},","Or heard, and judged that hearing did no {good}.","And so the lady stood beside the {gate},","And learned the oldest lesson: men are {late}."]},
-  {k:"ABABBCC", p:"ABABBCC", n:"Rhyme royal", d:"Seven lines. The B does triple duty in the middle \u2014 that's the hard part.", ex:["The steward counted candles in the {hall},","And found the number lesser than the {night}.","He did not tell the lady of it {all},","But set the shortest stub beside her {light},","And trimmed it twice to keep the wick {upright},","And when the dark came early to her {door},","He swore the winter had been long {before}."]},
-  {k:"ABA-BCB", p:"ABA|BCB|CDC", n:"Terza rima", d:"Chained. The middle rhyme of each stanza becomes the outer rhyme of the next \u2014 it never lets you land.", ex:["I walked the road that leads beyond the {mill},","And met a fellow carrying a {door}.","He said he'd bear it up the farther {hill},","And asked me what I thought the thing was {for}.","I had no answer fit to give a {man}","Who hauls a door and asks you nothing {more}.","He told me then he had a kind of {plan},","To build a house around it before {night},","And that is how the parish church {began}."]},
-  {k:"SONNET", p:"ABAB|CDCD|EFEF|GG", n:"Shakespearean sonnet", d:"Three cross-rhymed quatrains and a closing couplet. Fourteen lines, seven rhyme pairs.", ex:["My lady keeps a garden by the {wall},","And will not let the gardener {inside}.","She says the roses answer when they {fall},","And no man ought to see them in their {pride}.","I watched her from the window late in {June},","Her hands were black with earth up to the {bone}.","She worked until the rising of the {moon},","And spoke to every single stem {alone}.","I asked her what the roses had to {say}.","She laughed and said I would not {understand}.","They tell me what I planted, and the {day},","And every single thing I let to {stand}.","So I have taken up a spade at {last},","To learn what I have buried in my {past}."]}
-];
 
 /* ---- world references ---- */
 var WORLD = [
@@ -2431,83 +2436,148 @@ function delBlaine(i){
 }
 
 /* ---- flow drills ---- */
-var schemeIdx = 2;
-function renderSchemeChips(){
-  $("schemeChips").innerHTML = SCHEMES.map(function(s,i){
-    return '<button class="chip'+(i===schemeIdx?' on':'')+'" data-scheme="'+i+'">'+esc(s.k)+'</button>';
-  }).join("");
-  Array.prototype.forEach.call(document.querySelectorAll("#schemeChips .chip"), function(c){
-    c.addEventListener("click", function(){
-      schemeIdx = parseInt(c.getAttribute("data-scheme"), 10);
-      renderSchemeChips();
-      showFlow();
-    });
-  });
-}
 var SCHEME_HUES = {A:"#d4a24c",B:"#6fa8c7",C:"#b07ec4",D:"#7fbf8a",E:"#d4756b",F:"#c7b36f",G:"#8a9fd4"};
-function showFlow(){
-  var s = SCHEMES[schemeIdx];
-  $("schemeName").textContent = s.n + "  \u00b7  " + s.k;
-  $("schemeNote").textContent = s.d;
-  var groups = s.p.split("|");
-  var n = 0, html = "";
-  groups.forEach(function(g, gi){
-    if(gi) html += '<div style="height:10px"></div>';
-    g.split("").forEach(function(L){
-      n++;
-      var col = SCHEME_HUES[L] || "var(--gold)";
-      html += '<div style="display:flex;align-items:center;gap:12px;padding:5px 0">'
-           +  '<span style="color:var(--dim);font-size:13px;width:52px;text-align:right">line '+n+'</span>'
-           +  '<span style="font-weight:700;font-size:20px;color:'+col+';width:22px">'+L+'</span>'
-           +  '<span style="flex:1;border-bottom:1px dashed var(--dim);opacity:.45;height:1px"></span>'
-           +  '</div>';
-    });
-  });
-  $("schemeLines").innerHTML = html;
-  var ep = $("schemeExample");
-  ep.style.display = "none"; ep.innerHTML = "";
-  $("schemeExBtn").style.display = (s.ex && s.ex.length) ? "" : "none";
-  $("schemeExBtn").textContent = "Show example \u2193";
-}
-function renderSchemeExample(){
-  var s = SCHEMES[schemeIdx];
-  if(!s.ex) return;
-  var letters = s.p.split("|").join("").split("");
-  var html = '<div class="eyebrow" style="margin-bottom:10px">Example</div>';
-  s.ex.forEach(function(line, i){
-    var L = letters[i] || "";
-    var col = SCHEME_HUES[L] || "var(--gold)";
-    var txt = esc(line).replace(/\{([^}]*)\}/, function(_, w){
-      return '<b style="color:'+col+'">'+w+'</b>';
-    });
-    html += '<div style="display:flex;align-items:baseline;gap:12px;padding:3px 0">'
-         +  '<span style="font-weight:700;font-size:15px;color:'+col+';width:18px;flex:none">'+esc(L)+'</span>'
-         +  '<span style="line-height:1.55">'+txt+'</span></div>';
-  });
-  var ep = $("schemeExample");
-  ep.innerHTML = html;
-  ep.style.display = "";
-  $("schemeExBtn").textContent = "Hide example \u2191";
-}
-function drawSchemeWords(){
-  var src = pools.rhyme || [];
-  if(!src.length){ $("schemeWords").innerHTML = ""; return; }
-  var picked = [], guard = 0;
-  while(picked.length < 4 && guard++ < 400){
-    var w = src[Math.floor(Math.random()*src.length)];
-    if(w && picked.indexOf(w) === -1) picked.push(w);
+
+var PRACTICE = [
+  {t:"Reference", p:"", src:"refs", n:1, label:"Your topic",
+   d:"Name every word that lives around this topic — what it is, who uses it, where you find it, what it's made of. Go fast and don't edit yourself."},
+  {t:"Praise / Curse", p:"", src:"pc", n:4, label:"Praise and curse these",
+   d:"Take each one twice: praise it, then curse it. Same subject, opposite argument."},
+  {t:"Become", p:"", src:"become", n:1, label:"",
+   d:"Say it four ways. Let the object's own verbs finish the line — an anchor moors, it doesn't adore."},
+  {t:"Rhyme", p:"AA", src:"words", n:2, label:"Work these in",
+   d:"Two lines, one rhyme. The scene-ender — land it and walk off."},
+  {t:"Rhyme", p:"ABBA", src:"words", n:4, label:"Work these in",
+   d:"Open on A, tuck the B pair inside, then reach all the way back for A on line four."},
+  {t:"Rhyme", p:"AA BB CC DD", src:"words", n:4, label:"Work these in",
+   d:"Four couplets, eight lines, no drifting. The prologue's engine."},
+  {t:"Prologue Breakdown", p:"", src:"prologue", n:1, label:"Your title",
+   d:"Don't perform it — break it. What's a straight reference, what needs reframing, what's just a theme? Ten seconds, then check yourself against the cues."},
+  {t:"Innuendo", p:"", src:"innuendo", n:4, label:"Your objects",
+   d:"Use each object's verb, not its shape. Never say the dirty word — let them finish it."}
+];
+
+var stepIdx = 0, stepSeen = [];
+var STEP_PLURALS = {"My hands":1,"My arms":1,"My eyes":1,"My ribs":1,"My fingers":1,"My feet":1,"My bones":1,"My shoulders":1,"My knees":1};
+
+function pickNObj(arr, n){
+  var out = [], guard = 0;
+  while(out.length < Math.min(n, arr.length) && guard++ < 500){
+    var x = arr[Math.floor(Math.random()*arr.length)];
+    if(out.indexOf(x) === -1) out.push(x);
   }
-  $("schemeWords").innerHTML = picked.map(function(w){
-    return '<span class="vword">'+esc(w)+'</span>';
+  return out;
+}
+function chipsHTML(ws, cls){
+  return ws.map(function(w){ return '<span class="vword big'+(cls ? " "+cls : "")+'">'+esc(w)+'</span>'; }).join("");
+}
+function patternHTML(p){
+  return p.split("").map(function(L){
+    return L === " " ? '<span class="gap"></span>'
+      : '<span style="color:'+(SCHEME_HUES[L] || "var(--gold)")+'">'+esc(L)+'</span>';
   }).join("");
 }
-$("schemeExBtn").addEventListener("click", function(){
-  var ep = $("schemeExample");
-  if(ep.style.display === "none"){ renderSchemeExample(); }
-  else { ep.style.display = "none"; ep.innerHTML = ""; this.textContent = "Show example \u2193"; }
+function helpBox(items){
+  return '<div id="stepHelpBox" class="card" style="display:none;margin-top:12px;padding:16px">' +
+    items.map(function(o){
+      return '<div class="wlabel" style="margin-top:0">'+esc(o.s || o)+'</div><div class="def" style="margin-top:2px">' +
+        (o.v || []).map(function(w){ return '<span class="vword">'+esc(w)+'</span>'; }).join("") + '</div>';
+    }).join("") + '</div>';
+}
+function drawStepWords(){
+  var st = PRACTICE[stepIdx], html = "", extra = "", hasHelp = false;
+
+  if(st.src === "refs"){
+    html = '<div class="wlabel">'+esc(st.label)+'</div>' + chipsHTML(pickNObj(pools.references, st.n), "target");
+  }
+  else if(st.src === "words"){
+    html = '<div class="wlabel">'+esc(st.label)+'</div>' + chipsHTML(pickNObj(pools.rhyme, st.n));
+  }
+  else if(st.src === "pc"){
+    var tg = pickNObj(pools.pcnames.concat(pools.pcobjects), st.n);
+    html = '<div class="pcmodes"><span class="praise">PRAISE</span><span class="slash">/</span><span class="curse">CURSE</span></div>' +
+           '<div class="wlabel">'+esc(st.label)+'</div>' +
+           chipsHTML(tg.map(function(t){ return t.s || t; }), "target");
+    extra = helpBox(tg.filter(function(t){ return t && t.v; }));
+    hasHelp = extra.indexOf("vword") !== -1;
+  }
+  else if(st.src === "become"){
+    var b = any(pools.conceitbody), o = any(pools.conceitobjects);
+    var verb = STEP_PLURALS[b] ? "are" : "is";
+    html = '<div class="becomeline">'+esc(b)+' <span style="color:var(--ink-soft)">'+verb+'</span> '+
+           '<b style="color:var(--gold)">'+esc(o.s || o)+'</b></div>' +
+           '<div class="wlabel">Say it four ways</div>' +
+           '<div class="chips" style="justify-content:center">' +
+           CONCEIT_CHARGE_SET.map(function(c){ return '<span class="chip" style="cursor:default">'+esc(c)+'</span>'; }).join("") +
+           '</div>';
+    extra = helpBox(o && o.v ? [o] : []);
+    hasHelp = !!(o && o.v);
+  }
+  else if(st.src === "prologue"){
+    var cands = pools.prologue.filter(function(x){ return x && x.c; });
+    var pr = any(cands.length ? cands : pools.prologue);
+    html = '<div class="wlabel">'+esc(st.label)+'</div>' +
+           '<div class="becomeline" style="color:var(--crimson)">'+esc(pr.s || pr)+'</div>';
+    extra = (pr && pr.c)
+      ? '<div id="stepHelpBox" class="card" style="display:none;margin-top:12px;padding:16px">' +
+        '<div class="wlabel" style="margin-top:0">Cues</div>' +
+        pr.c.map(function(x){ return '<div style="color:var(--ink-soft);font-size:15px;line-height:1.7">'+esc(x)+'</div>'; }).join("") +
+        '</div>' : "";
+    hasHelp = !!(pr && pr.c);
+  }
+  else if(st.src === "innuendo"){
+    var ob = pickNObj(pools.pcobjects, st.n);
+    html = '<div class="wlabel">'+esc(st.label)+'</div>' + chipsHTML(ob.map(function(x){ return x.s || x; }), "target");
+    extra = helpBox(ob.filter(function(x){ return x && x.v; }));
+    hasHelp = extra.indexOf("vword") !== -1;
+  }
+
+  $("stepWords").innerHTML = html;
+  $("stepExtra").innerHTML = extra;
+  var hb = $("stepHelp");
+  hb.style.display = hasHelp ? "" : "none";
+  hb.textContent = st.src === "prologue" ? "Show cues" : "Helper words";
+}
+function renderStepPills(){
+  $("stepPills").innerHTML = '<div class="pillrow">' + PRACTICE.map(function(s, i){
+    return '<button class="step'+(i === stepIdx ? " on" : stepSeen[i] ? " seen" : "")+'" data-i="'+i+
+           '" aria-label="Step '+(i+1)+': '+esc(s.t)+'">'+(i+1)+'</button>';
+  }).join("") + '</div>';
+  Array.prototype.forEach.call(document.querySelectorAll("#stepPills .step"), function(b){
+    b.addEventListener("click", function(){ goStep(+b.getAttribute("data-i")); });
+  });
+}
+function goStep(i){
+  stepIdx = Math.max(0, Math.min(PRACTICE.length - 1, i));
+  stepSeen[stepIdx] = true;
+  var st = PRACTICE[stepIdx];
+  $("stepCount").textContent = "Step " + (stepIdx + 1) + " of " + PRACTICE.length;
+  $("stepTitle").textContent = st.t;
+  $("stepPattern").innerHTML = st.p ? patternHTML(st.p) : "";
+  $("stepHow").textContent = st.d;
+  $("stepBack").disabled = stepIdx === 0;
+  $("stepNext").disabled = stepIdx === PRACTICE.length - 1;
+  $("stepNext").textContent = stepIdx === PRACTICE.length - 1 ? "Last step" : "Next step";
+  $("stepRedraw").textContent =
+    st.src === "become" ? "New pairing ↻" :
+    st.src === "prologue" ? "New title ↻" :
+    st.src === "innuendo" ? "New objects ↻" :
+    st.src === "pc" ? "New targets ↻" :
+    st.src === "refs" ? "New topic ↻" : "New words ↻";
+  renderStepPills();
+  drawStepWords();
+}
+$("stepBack").addEventListener("click", function(){ goStep(stepIdx - 1); });
+$("stepNext").addEventListener("click", function(){ goStep(stepIdx + 1); });
+$("stepRedraw").addEventListener("click", drawStepWords);
+$("stepHelp").addEventListener("click", function(){
+  var box = $("stepHelpBox"); if(!box) return;
+  var open = box.style.display === "none";
+  box.style.display = open ? "" : "none";
+  this.textContent = open
+    ? (PRACTICE[stepIdx].src === "prologue" ? "Hide cues" : "Hide helper words")
+    : (PRACTICE[stepIdx].src === "prologue" ? "Show cues" : "Helper words");
 });
-$("schemeWordsBtn").addEventListener("click", drawSchemeWords);
-renderSchemeChips();
 
 
 
@@ -2557,7 +2627,6 @@ document.querySelectorAll("[data-next]").forEach(function(b){
     else if(n==="plots")showPlot();
     else if(n==="names")showName();
     else if(n==="praisecurse")showCharge();
-    else if(n==="flow")showFlow();
     else if(n==="scenes")showScene();
     else if(n==="characters")showCharacter();
     else if(n==="world")showWorld();
@@ -2596,7 +2665,7 @@ document.querySelectorAll("[data-add]").forEach(function(b){
 });
 
 /* ---- init ---- */
-showRef(); showPop(); showConceit(); showVocab(); showRhyme(); showPrologue(); showPlot(); showName(); showCharge(); showFlow(); drawSchemeWords(); showScene(); showCharacter(); showWorld(); showMyth();
+showRef(); showPop(); showConceit(); showVocab(); showRhyme(); showPrologue(); showPlot(); showName(); showCharge(); goStep(0); showScene(); showCharacter(); showWorld(); showMyth();
 
 })();
 </script>
