@@ -16,7 +16,7 @@ you hit Next. No scoring, no tracking, no accounts.
 | Pop Culture | 1,345 | A movie, show, celebrity, or band |
 | Praise / Curse | 147 | A target to praise or curse + 10 words |
 | Become | 30 × 206 | Body part + object, said four ways |
-| Prologue | 203 | A fake play title, opening cues, + 10 references |
+| Prologue | 298 | A fake play title, opening cues, + 10 references |
 | Rhyme | 624 | A word to rhyme against |
 | Practice | 8 steps | Numbered drills: reference, praise/curse, become, three rhyme schemes, prologue breakdown, innuendo |
 | Scenes | 150 | A scene to perform + 10 themed words |
