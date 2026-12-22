@@ -1,5 +1,5 @@
 // Master Musical offline cache: songs are cache-first, the page is network-first.
-var CACHE = "master-musical-v1";
+var CACHE = "master-musical-v2";
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(["./", "index.html"]); }).catch(function(){}));
   self.skipWaiting();
