@@ -144,6 +144,16 @@
   .sing .eyebrow{margin-bottom:4px}
   .small{font-family:var(--sans);font-size:12.5px;color:var(--dim);text-align:center;margin-top:10px;line-height:1.5}
 
+  /* metronome */
+  .mbpm{font-family:var(--serif);font-size:clamp(40px,11vw,60px);line-height:1;color:var(--gold);margin-top:6px}
+  .mbpm small{font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--dim);margin-left:8px;vertical-align:middle}
+  .section.count{color:var(--gold);text-shadow:3px 3px 0 var(--hot);font-size:clamp(80px,24vw,140px)}
+  .section.sing{color:var(--crimson);text-shadow:3px 3px 0 var(--hot)}
+  .mgo{min-width:120px}
+  .mgo.on{background:var(--hot);border-color:var(--hot);color:var(--ink)}
+  .mslider{flex:1;max-width:360px;accent-color:var(--crimson)}
+  .mrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:10px}
+
   /* draw / hook */
   .kv{margin:14px auto 0;max-width:560px;text-align:left;font-family:var(--sans);font-size:16px;line-height:1.5}
   .kv div{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
@@ -193,6 +203,7 @@
 
   <nav id="nav">
     <button class="tab on" data-tab="songs">Songs</button>
+    <button class="tab" data-tab="metro">Metronome</button>
     <button class="tab" data-tab="draw">Song Draw</button>
     <button class="tab" data-tab="hook">Hook Lab</button>
     <button class="tab" data-tab="vowel">Home Vowel</button>
@@ -231,6 +242,41 @@
     </div>
     <div class="flowctl"><button id="singRedraw">New prompt ↻</button></div>
     <p class="small">The cues are counted from the beat, not from Suno's own sections, so any steady track works. If a hook lands on the wrong beat, tap Nudge.</p>
+  </section>
+
+  <!-- ================= METRONOME ================= -->
+  <section id="metro">
+    <p class="blurb">No track, just the beat. Rising tones count you in, a chord hits on beat 1, and you start singing. The click keeps going under you with the HOOK and VERSE cues on screen.</p>
+    <div class="card" style="padding:24px 18px">
+      <div class="eyebrow">Metronome</div>
+      <div class="mbpm"><span id="mBpm">120</span><small>BPM</small></div>
+      <div class="section idle" id="mSec">READY</div>
+      <div class="barline" id="mBar">Press Start</div>
+      <div class="beats" id="mBeats" aria-hidden="true"></div>
+      <div class="upnext" id="mNext"></div>
+      <div class="times" style="justify-content:center;margin-top:10px"><span id="mTime">0:00</span></div>
+    </div>
+    <div class="flowctl">
+      <button id="mStart" class="mgo">▶ Start</button>
+      <button id="mTap">Tap tempo</button>
+    </div>
+    <div class="flowctl" style="margin-top:12px">
+      <span class="bpm"><button id="mDown" aria-label="Slower">−</button></span>
+      <input type="range" id="mSlider" min="40" max="220" step="1" value="120" aria-label="Tempo" class="mslider" />
+      <span class="bpm"><button id="mUp" aria-label="Faster">+</button></span>
+    </div>
+    <div class="mrow"><span class="lbl">Tempo</span><span class="chips" id="mPresets" style="margin:0"></span></div>
+    <div class="mrow"><span class="lbl">Count-in</span><span class="chips" id="mCount" style="margin:0"></span></div>
+    <div class="mrow"><span class="lbl">Meter</span><span class="chips" id="mMeter" style="margin:0"></span></div>
+    <div class="mrow"><span class="lbl">Shape</span><span class="chips" id="mShape" style="margin:0"></span></div>
+    <div class="mrow"><span class="lbl">Length</span><span class="chips" id="mLen" style="margin:0"></span></div>
+    <div class="mrow"><span class="lbl">Click</span><span class="chips" id="mClick" style="margin:0"></span></div>
+    <div class="sing">
+      <div class="eyebrow">Sing this</div>
+      <div id="mSing">—</div>
+    </div>
+    <div class="flowctl"><button id="mSingRedraw">New prompt ↻</button></div>
+    <p class="small">Each hook starts with a soft chord so you can hear it coming with your eyes closed. Changing the count, meter, shape or length stops the metronome; tempo changes live.</p>
   </section>
 
   <!-- ================= SONG DRAW ================= -->
@@ -391,12 +437,10 @@ function beatIndexAt(t){
   while(lo < hi){ var m = (lo+hi+1)>>1; if(B[m] <= t) lo = m; else hi = m-1; }
   return lo;
 }
-function buildPlan(){
-  var s = sp.song, bpb = sp.bpb, phase = sp.phase % bpb;
-  var totalBars = Math.floor((s.beats.length - phase) / bpb);
-  var segs = [], bar = 0, sh = sp.shape;
-  if(sp.intro > 0){ segs.push({lab:"INTRO", cls:"", from:0, len:sp.intro}); bar = sp.intro; }
-  if(sh.h === 0){ segs.push({lab:"SING", cls:"", from:bar, len:Math.max(1,totalBars-bar)}); return {segs:segs,total:totalBars,phase:phase}; }
+function makeSegs(totalBars, sh, intro){
+  var segs = [], bar = 0;
+  if(intro > 0){ segs.push({lab:"INTRO", cls:"", from:0, len:intro}); bar = intro; }
+  if(sh.h === 0){ segs.push({lab:"SING", cls:"", from:bar, len:Math.max(1,totalBars-bar)}); return segs; }
   var vn = 0;
   while(bar < totalBars){
     var left = totalBars - bar;
@@ -408,7 +452,12 @@ function buildPlan(){
     segs.push({lab:"HOOK", cls:"hook", from:bar, len:sh.h}); bar += sh.h;
     vn++; segs.push({lab:"VERSE " + vn, cls:"", from:bar, len:sh.v}); bar += sh.v;
   }
-  return {segs:segs, total:totalBars, phase:phase};
+  return segs;
+}
+function buildPlan(){
+  var s = sp.song, bpb = sp.bpb, phase = sp.phase % bpb;
+  var totalBars = Math.floor((s.beats.length - phase) / bpb);
+  return {segs:makeSegs(totalBars, sp.shape, sp.intro), total:totalBars, phase:phase};
 }
 function renderBeatDots(lit){
   var el = $("songBeats"), n = sp.bpb, h = "";
@@ -483,13 +532,15 @@ function loadAudio(cb){
     sp.audio = a; sp.loading = false; cb();
   }).catch(function(){ sp.loading = false; $("playBtn").textContent = "▶ Play"; $("barLine").textContent = "Couldn't load the track — check your connection."; });
 }
+function playIt(a){ var pr = a.play(); if(pr && pr.catch) pr.catch(function(){}); }
 function togglePlay(){
   if(sp.loading) return;
-  if(!sp.audio){ loadAudio(function(){ sp.audio.play(); }); return; }
-  if(sp.audio.paused) sp.audio.play(); else sp.audio.pause();
+  if(typeof mStop === 'function' && mt.running) mStop();
+  if(!sp.audio){ loadAudio(function(){ playIt(sp.audio); }); return; }
+  if(sp.audio.paused) playIt(sp.audio); else sp.audio.pause();
 }
 $("playBtn").addEventListener("click", togglePlay);
-$("restartBtn").addEventListener("click", function(){ if(sp.audio){ sp.audio.currentTime = 0; tick(); if(sp.audio.paused) sp.audio.play(); } else togglePlay(); });
+$("restartBtn").addEventListener("click", function(){ if(sp.audio){ sp.audio.currentTime = 0; tick(); if(sp.audio.paused) playIt(sp.audio); } else togglePlay(); });
 $("prog").addEventListener("click", function(e){
   if(!sp.audio) return; var r = this.getBoundingClientRect();
   sp.audio.currentTime = (sp.audio.duration || sp.song.dur) * (e.clientX - r.left) / r.width; tick();
@@ -507,6 +558,159 @@ function newSing(){
   $("singText").innerHTML = singLine(singDraw) + '<div style="color:var(--ink-soft);font-size:13.5px;margin-top:6px">' + esc(singDraw.type.h) + '</div>';
 }
 $("singRedraw").addEventListener("click", newSing);
+
+/* ================= METRONOME ================= */
+var mt = { bpm:120, count:1, bpb:4, shape:SHAPES[0], len:90, click:"all",
+           ctx:null, running:false, timer:0, raf:0, nextTime:0, beat:0, endBeat:Infinity,
+           events:[], segs:null, totalBars:Infinity, startT:0, stopAt:0, wake:null, taps:[] };
+var M_PRESETS = [72, 90, 110, 120, 144, 170];
+var M_LENS = [[0,"Endless"],[60,"1 min"],[90,"1:30"],[120,"2 min"]];
+function mCountBeats(){ return mt.count * mt.bpb; }
+function mSetBpm(v){
+  mt.bpm = Math.max(40, Math.min(220, Math.round(v)));
+  $("mBpm").textContent = mt.bpm; $("mSlider").value = mt.bpm; renderMetroChips();
+}
+function renderMetroChips(){
+  chipRow("mPresets", M_PRESETS.map(function(b){ return [b, String(b)]; }), mt.bpm, function(b){ mSetBpm(b); });
+  chipRow("mCount", [[1, mt.bpb + " count"], [2, (mt.bpb*2) + " count"]], mt.count, function(c){ mStop(); mt.count = c; renderMetroChips(); });
+  chipRow("mMeter", [[4,"4/4"],[3,"3/4"]], mt.bpb, function(b){ mStop(); mt.bpb = b; renderMetroChips(); mIdle(); });
+  chipRow("mShape", SHAPES.map(function(x){ return [x.k, x.n + (x.h ? " " + x.h + "+" + x.v : "")]; }), mt.shape.k, function(k){
+    mStop(); SHAPES.forEach(function(x){ if(x.k===k) mt.shape = x; }); renderMetroChips(); });
+  chipRow("mLen", M_LENS, mt.len, function(l){ mStop(); mt.len = l; renderMetroChips(); });
+  chipRow("mClick", [["all","Every beat"],["one","Beat 1 only"]], mt.click, function(c){ mt.click = c; renderMetroChips(); });
+}
+function mDots(lit, n, countMode){
+  var h = "";
+  for(var i=0;i<n;i++) h += '<span class="' + (i < lit ? "lit" + (i===0 && !countMode ? " one" : "") : "") + '"></span>';
+  $("mBeats").innerHTML = h;
+}
+function mLabel(lab, cls){ var el = $("mSec"); if(el.textContent !== lab) el.textContent = lab; el.className = "section " + cls; }
+function mIdle(){ mLabel("READY","idle"); $("mBar").textContent = "Press Start"; $("mNext").textContent = ""; $("mTime").textContent = "0:00"; mDots(0, mt.bpb, false); }
+
+/* sounds: count-in tones rise toward the octave; beat 1 of the song is a bright chord */
+var ROOT = 220; // A3
+function hz(semi){ return ROOT * Math.pow(2, semi/12); }
+function tone(t, f, dur, vol, type){
+  var c = mt.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = type || "triangle"; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function chord(t, vol, dur){ [12, 16, 19, 24].forEach(function(s, i){ tone(t, hz(s), dur, vol * (i===0 ? 1 : 0.7)); }); tone(t, hz(0), dur, vol * 0.8, "sine"); }
+function click(t, accent){ tone(t, accent ? 1760 : 1175, 0.05, accent ? 0.35 : 0.18, "square"); }
+var RISE = { 3:[0,4,7], 4:[0,4,7,11], 6:[0,2,4,7,9,11], 8:[0,2,4,5,7,9,10,11] };
+function scheduleBeat(k, t){
+  var n = mCountBeats();
+  if(k < 0){
+    var i = n + k, steps = RISE[n] || RISE[4];
+    tone(t, hz(steps[i] + 12), 0.16, 0.18 + 0.32 * (i / Math.max(1, n-1)));
+    mt.events.push({t:t, k:k}); return;
+  }
+  if(k >= mt.endBeat){ chord(t, 0.3, 1.4); mt.events.push({t:t, k:"end"}); mt.stopAt = t + 1.4; return; }
+  var bar = Math.floor(k / mt.bpb), inBar = k % mt.bpb, seg = segAt(bar);
+  if(k === 0) chord(t, 0.32, 0.6);
+  else if(inBar === 0 && seg && seg.from === bar && seg.cls === "hook") chord(t, 0.14, 0.45);
+  else if(inBar === 0 && seg && seg.from === bar && seg.cls === "final") chord(t, 0.2, 0.5);
+  else if(mt.click === "all" || inBar === 0) click(t, inBar === 0);
+  mt.events.push({t:t, k:k});
+}
+function mSeg(bar){
+  var sh = mt.shape;
+  if(mt.segs){
+    for(var i=0;i<mt.segs.length;i++){ var g = mt.segs[i]; if(bar >= g.from && bar < g.from + g.len) return {seg:g, next:mt.segs[i+1]}; }
+    return null;
+  }
+  if(sh.h === 0) return {seg:{lab:"SING", cls:"sing", from:0, len:Infinity}, next:null};
+  var cyc = sh.h + sh.v, pos = bar % cyc, n = Math.floor(bar / cyc) + 1, base = bar - pos;
+  if(pos < sh.h) return {seg:{lab:"HOOK", cls:"hook", from:base, len:sh.h}, next:{lab:"VERSE " + n}};
+  return {seg:{lab:"VERSE " + n, cls:"", from:base + sh.h, len:sh.v}, next:{lab:"HOOK"}};
+}
+function segAt(bar){ var r = mSeg(bar); return r ? r.seg : null; }
+function mScheduler(){
+  while(mt.running && mt.nextTime < mt.ctx.currentTime + 0.12){
+    if(mt.beat > mt.endBeat){ break; }
+    scheduleBeat(mt.beat, mt.nextTime);
+    mt.nextTime += 60 / mt.bpm; mt.beat++;
+  }
+}
+function mDraw(){
+  if(!mt.running) return;
+  var now = mt.ctx.currentTime, ev = null;
+  while(mt.events.length && mt.events[0].t <= now){ ev = mt.events.shift(); mt.last = ev; }
+  ev = mt.last;
+  if(ev){
+    if(ev.k === "end"){ mLabel("BRAVO","sing"); $("mBar").textContent = ""; $("mNext").textContent = ""; mDots(0, mt.bpb, false); }
+    else if(ev.k < 0){
+      var n = mCountBeats(), i = n + ev.k;
+      mLabel(String(i + 1), "count"); $("mBar").textContent = i === n - 1 ? "Here it comes…" : "Count-in";
+      $("mNext").innerHTML = "Sing on the chord"; mDots(i + 1, n, true);
+    } else {
+      var bar = Math.floor(ev.k / mt.bpb), inBar = ev.k % mt.bpb, r = mSeg(bar);
+      if(r){
+        mLabel(r.seg.lab, r.seg.cls || "");
+        $("mBar").textContent = isFinite(r.seg.len) ? "Bar " + (bar - r.seg.from + 1) + " of " + r.seg.len : "Bar " + (bar + 1);
+        var left = r.seg.from + r.seg.len - bar;
+        $("mNext").innerHTML = r.next && isFinite(left) ? "Up next: <b>" + esc(r.next.lab) + "</b> in " + left + (left === 1 ? " bar" : " bars") : "";
+      }
+      mDots(inBar + 1, mt.bpb, false);
+      $("mTime").textContent = fmt(now - mt.startT);
+    }
+  }
+  if(mt.stopAt && now > mt.stopAt){ mStop(true); return; }
+  mt.raf = requestAnimationFrame(mDraw);
+}
+function mStart(){
+  try {
+    if(!mt.ctx) mt.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if(navigator.audioSession) navigator.audioSession.type = "playback";
+    mt.ctx.resume();
+  } catch(e){ $("mBar").textContent = "This browser can't play the metronome."; return; }
+  if(sp.audio && !sp.audio.paused) sp.audio.pause();
+  var sh = mt.shape;
+  if(mt.len > 0){
+    var bars = Math.round(mt.len * mt.bpm / 60 / mt.bpb);
+    if(sh.h) bars = Math.max(bars, sh.h * 2 + sh.v);
+    mt.totalBars = bars; mt.segs = makeSegs(bars, sh, 0);
+    if(!sh.h) mt.segs[0].cls = "sing";
+    mt.endBeat = bars * mt.bpb;
+  } else { mt.totalBars = Infinity; mt.segs = null; mt.endBeat = Infinity; }
+  mt.events = []; mt.last = null; mt.stopAt = 0;
+  mt.beat = -mCountBeats();
+  mt.nextTime = mt.ctx.currentTime + 0.15;
+  mt.startT = mt.nextTime + mCountBeats() * 60 / mt.bpm;
+  mt.running = true;
+  $("mStart").textContent = "■ Stop"; $("mStart").classList.add("on");
+  mScheduler(); mt.timer = setInterval(mScheduler, 25);
+  cancelAnimationFrame(mt.raf); mt.raf = requestAnimationFrame(mDraw);
+  try { if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){ mt.wake = w; }).catch(function(){}); } catch(e){}
+}
+function mStop(finished){
+  if(!mt.running && !finished) return;
+  mt.running = false; clearInterval(mt.timer); cancelAnimationFrame(mt.raf);
+  $("mStart").textContent = "▶ Start"; $("mStart").classList.remove("on");
+  if(mt.wake){ try { mt.wake.release(); } catch(e){} mt.wake = null; }
+  if(!finished) mIdle(); else { $("mBar").textContent = "Press Start to go again"; }
+}
+$("mStart").addEventListener("click", function(){ if(mt.running) mStop(); else mStart(); });
+$("mSlider").addEventListener("input", function(){ mSetBpm(+this.value); });
+$("mDown").addEventListener("click", function(){ mSetBpm(mt.bpm - 1); });
+$("mUp").addEventListener("click", function(){ mSetBpm(mt.bpm + 1); });
+$("mTap").addEventListener("click", function(){
+  var now = performance.now();
+  if(mt.taps.length && now - mt.taps[mt.taps.length-1] > 2000) mt.taps = [];
+  mt.taps.push(now); if(mt.taps.length > 5) mt.taps.shift();
+  if(mt.taps.length >= 2){
+    var d = (mt.taps[mt.taps.length-1] - mt.taps[0]) / (mt.taps.length - 1);
+    mSetBpm(60000 / d);
+  }
+  if(mt.ctx && !mt.running){ try { mt.ctx.resume(); click(mt.ctx.currentTime + 0.01, true); } catch(e){} }
+});
+document.addEventListener("keydown", function(e){
+  if(e.code === "Space" && $("metro").classList.contains("on") && e.target.tagName !== "INPUT"){ e.preventDefault(); $("mStart").click(); }
+});
+function mNewSing(){ var d = drawSong(null); $("mSing").innerHTML = singLine(d) + '<div style="color:var(--ink-soft);font-size:13.5px;margin-top:6px">' + esc(d.type.h) + '</div>'; }
+$("mSingRedraw").addEventListener("click", mNewSing);
 
 /* ================= SONG DRAW ================= */
 var sel = $("typeSel");
@@ -666,6 +870,7 @@ document.querySelectorAll(".tab").forEach(function(t){
 /* ---------- init ---------- */
 sp.plan = buildPlan(); renderSongMeta(); renderSongControls(); idleCard(); newSing();
 showDraw(); renderRecipeChips(); showHook(); showVowel("job");
+mSetBpm(120); mIdle(); mNewSing();
 
 if("serviceWorker" in navigator && location.protocol === "https:"){
   navigator.serviceWorker.register("sw.js").catch(function(){});
