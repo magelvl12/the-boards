@@ -127,6 +127,7 @@
     <button class="tab" data-tab="pop">Pop Culture</button>
     <button class="tab" data-tab="praisecurse">Praise / Curse</button>
     <button class="tab" data-tab="conceit">Become</button>
+    <button class="tab" data-tab="devices">Wordplay</button>
     <button class="tab" data-tab="prologue">Prologue</button>
     <button class="tab" data-tab="rhyme">Rhyme</button>
     <button class="tab" data-tab="flow">Practice</button>
@@ -181,6 +182,21 @@
     <p class="added" id="conceitobjectsAdded"></p>
   </section>
 
+  <section id="devices">
+    <p class="blurb">One device at a time. Read it, hear it, then make three of your own.</p>
+    <div class="flowctl" style="margin:0 auto 16px"><select id="deviceSelect" aria-label="Choose a device"></select></div>
+    <div class="card">
+      <div class="eyebrow" id="deviceGroup">—</div>
+      <p class="prompt" id="deviceName" style="font-size:clamp(28px,7vw,42px)">—</p>
+      <div class="def" id="deviceDef"></div>
+      <div class="def" id="deviceEx" style="margin-top:4px"></div>
+      <div class="wlabel">Try it on</div>
+      <div id="deviceTry"></div>
+    </div>
+    <div class="flowctl"><button id="deviceTryBtn">New subject ↻</button></div>
+    <button class="next" data-next="devices">Next device ↻</button>
+  </section>
+
   <section id="prologue">
     <p class="blurb">The title of a play that never was. Give us its opening.</p>
     <div class="card"><div class="eyebrow">A play in want of a scene</div><p class="prompt title" id="prologuePrompt">—</p><div id="prologueCues" style="margin:10px 0 2px"></div><div class="def" id="prologueVocab" style="display:none;max-width:600px"></div></div>
@@ -191,9 +207,11 @@
   </section>
 
   <section id="rhyme">
-    <p class="blurb">A word to rhyme against. Fire off as many as you can, then pull the next.</p>
+    <p class="blurb">Words to rhyme against. Fire off as many as you can, then pull the next.</p>
+    <div class="wlabel" style="text-align:center;margin-top:0">How many words</div>
+    <div class="chips" id="rhymeCount" style="justify-content:center;margin:6px 0 16px"></div>
     <div class="card"><div class="eyebrow">Rhyme with</div><p class="prompt" id="rhymePrompt">—</p></div>
-    <button class="next" data-next="rhyme">Next word ↻</button>
+    <button class="next" data-next="rhyme" id="rhymeNext">Next word ↻</button>
     <div class="add"><input id="rhymeAdd" placeholder="Add your own word…" /><button data-add="rhyme">Add</button></div>
     <p class="added" id="rhymeAdded"></p>
   </section>
@@ -202,7 +220,7 @@
     <p class="blurb">Numbered drills. Work down the list, or jump to whichever you need.</p>
     <div class="steps" id="stepPills"></div>
     <div class="card">
-      <div class="eyebrow" id="stepCount">Step 1 of 8</div>
+      <div class="eyebrow" id="stepCount">Step 1 of 14</div>
       <p class="prompt" id="stepTitle" style="font-size:clamp(28px,7vw,42px)">—</p>
       <div class="pattern" id="stepPattern"></div>
       <div class="def" id="stepHow" style="max-width:620px"></div>
@@ -394,6 +412,411 @@ var REFERENCES = [
   "Warning signs on packaging","Symbols you don't understand","Emojis that need a reboot","Text abbreviations","Internet acronyms",
   "Things you regret saying","Things you regret buying","Things you regret texting","Things you regret eating","Things you regret agreeing to"
 ];
+/* helper words for each reference topic, keyed by its exact name */
+var REF_HELP = {
+  "Meryl Streep movies":["Mamma Mia", "The Devil Wears Prada", "Sophie's Choice", "Doubt", "Julie & Julia", "The Iron Lady", "Out of Africa", "Kramer vs. Kramer", "Death Becomes Her", "The Post"],
+  "Tom Hanks movies":["Forrest Gump", "Cast Away", "Wilson", "Big", "Apollo 13", "Sully", "Philadelphia", "Saving Private Ryan", "The Terminal", "Sleepless in Seattle"],
+  "Pixar movies":["Toy Story", "Finding Nemo", "Up", "Ratatouille", "Wall-E", "Inside Out", "Coco", "Cars", "Monsters, Inc.", "The Incredibles"],
+  "James Bond films":["Goldfinger", "Dr. No", "Skyfall", "Moonraker", "Octopussy", "Thunderball", "GoldenEye", "Casino Royale", "Live and Let Die", "Spectre"],
+  "Quentin Tarantino movies":["Pulp Fiction", "Kill Bill", "Reservoir Dogs", "Jackie Brown", "Django", "Inglourious Basterds", "Royale with cheese", "Samuel L. Jackson", "Uma Thurman", "bare feet"],
+  "Car brands":["Honda", "Ford", "Tesla", "Subaru", "Ferrari", "Kia", "Jeep", "Volvo", "Bentley", "Mustang"],
+  "Cereal brands":["Cheerios", "Froot Loops", "Lucky Charms", "Cap'n Crunch", "Raisin Bran", "Wheaties", "Trix", "Grape-Nuts", "Frosted Flakes", "Count Chocula"],
+  "Candy bars":["Snickers", "Kit Kat", "Twix", "Butterfinger", "Milky Way", "Baby Ruth", "Almond Joy", "Reese's", "3 Musketeers", "Hershey's"],
+  "Fast food chains":["McDonald's", "Arby's", "Taco Bell", "Wendy's", "Popeyes", "Sonic", "White Castle", "Chick-fil-A", "Five Guys", "Long John Silver's"],
+  "Soda brands":["Coke", "Pepsi", "Dr Pepper", "Mountain Dew", "Sprite", "Fanta", "Mr. Pibb", "Shasta", "Tab", "7 Up"],
+  "Coffee drinks":["latte", "macchiato", "cold brew", "espresso", "Frappuccino", "pumpkin spice", "flat white", "mocha", "decaf", "cappuccino"],
+  "Cocktails":["margarita", "Manhattan", "mojito", "martini", "Moscow mule", "daiquiri", "cosmo", "mai tai", "Long Island iced tea", "Bloody Mary"],
+  "Dog breeds":["corgi", "poodle", "pug", "Great Dane", "Chihuahua", "beagle", "dachshund", "golden retriever", "bulldog", "Labradoodle"],
+  "Cat breeds":["Siamese", "Persian", "Maine Coon", "Sphynx", "Bengal", "ragdoll", "calico", "tabby", "Scottish Fold", "Manx"],
+  "Shark species":["great white", "hammerhead", "tiger", "bull", "nurse", "mako", "whale shark", "megalodon", "goblin", "lemon"],
+  "Dinosaurs":["T. rex", "Triceratops", "velociraptor", "Stegosaurus", "brontosaurus", "pterodactyl", "Barney", "Jeff Goldblum", "the asteroid", "tiny arms"],
+  "Cryptids":["Bigfoot", "Nessie", "Mothman", "chupacabra", "Jersey Devil", "Yeti", "jackalope", "Champ", "blurry photo", "plaster footprint"],
+  "Phobias":["spiders", "heights", "clowns", "snakes", "the dark", "tight spaces", "needles", "public speaking", "germs", "flying"],
+  "Greek gods":["Zeus", "Hera", "Hades", "Poseidon", "Athena", "Apollo", "Hermes", "Dionysus", "Aphrodite", "Ares"],
+  "Roman emperors":["Nero", "Caligula", "Augustus", "Marcus Aurelius", "Hadrian", "Tiberius", "Claudius", "Commodus", "the thumb", "the fiddle"],
+  "U.S. presidents":["Lincoln", "Washington", "Nixon", "Teddy Roosevelt", "Taft's bathtub", "JFK", "Reagan", "Honest Abe", "Clinton's saxophone", "Millard Fillmore"],
+  "U.S. state capitals":["Boise", "Sacramento", "Albany", "Topeka", "Baton Rouge", "Tallahassee", "Juneau", "Honolulu", "Des Moines", "Pierre"],
+  "World capitals":["Paris", "London", "Rome", "Tokyo", "Moscow", "Cairo", "Madrid", "Beijing", "Reykjavik", "Kathmandu"],
+  "National parks":["Yellowstone", "Old Faithful", "Yosemite", "Zion", "the Grand Canyon", "Acadia", "Everglades", "Glacier", "Smokey Bear", "Joshua Tree"],
+  "NBA teams":["Lakers", "Bulls", "Celtics", "Knicks", "Heat", "Jazz", "Bucks", "Magic", "Nuggets", "Warriors"],
+  "NFL teams":["Packers", "Cowboys", "Bears", "Steelers", "Dolphins", "Chiefs", "Patriots", "Saints", "Raiders", "Browns"],
+  "MLB teams":["Cardinals", "Yankees", "Cubs", "Red Sox", "Dodgers", "Mets", "Padres", "Royals", "Astros", "Pirates"],
+  "English soccer clubs":["Arsenal", "Chelsea", "Liverpool", "Manchester United", "Tottenham", "Everton", "West Ham", "Aston Villa", "Leeds", "Ted Lasso"],
+  "Olympic sports":["curling", "javelin", "gymnastics", "luge", "shot put", "fencing", "pole vault", "figure skating", "synchronized swimming", "pommel horse"],
+  "Yoga poses":["downward dog", "warrior two", "child's pose", "tree", "cobra", "corpse pose", "happy baby", "pigeon", "cat-cow", "crow"],
+  "Types of dance":["tango", "waltz", "salsa", "tap", "ballet", "twerk", "foxtrot", "line dance", "breakdance", "polka"],
+  "Board games":["Monopoly", "Clue", "Scrabble", "Risk", "Sorry", "Candy Land", "Operation", "Jenga", "Catan", "Hungry Hungry Hippos"],
+  "Video game franchises":["Mario", "Zelda", "Sonic", "Halo", "Call of Duty", "Pac-Man", "Tetris", "Pokémon", "Grand Theft Auto", "Minecraft"],
+  "Marvel superheroes":["Iron Man", "Thor", "Hulk", "Spider-Man", "Captain America", "Black Widow", "Wolverine", "Deadpool", "Ant-Man", "Doctor Strange"],
+  "Star Wars characters":["Darth Vader", "Yoda", "Chewbacca", "Han Solo", "Leia", "R2-D2", "Jabba", "Boba Fett", "Jar Jar", "Palpatine"],
+  "Disney princesses":["Cinderella", "Ariel", "Belle", "Jasmine", "Mulan", "Snow White", "Moana", "Rapunzel", "Tiana", "Aurora"],
+  "Harry Potter characters":["Hermione", "Ron", "Dumbledore", "Snape", "Voldemort", "Hagrid", "Dobby", "Draco", "Hedwig", "Moaning Myrtle"],
+  "Lord of the Rings characters":["Frodo", "Gandalf", "Gollum", "Legolas", "Aragorn", "Samwise", "Sauron", "Gimli", "Saruman", "Bilbo"],
+  "Beatles songs":["Hey Jude", "Yesterday", "Let It Be", "Yellow Submarine", "Help!", "Eleanor Rigby", "Octopus's Garden", "Come Together", "Lucy in the Sky", "Paperback Writer"],
+  "Taylor Swift songs":["Shake It Off", "Love Story", "Blank Space", "Anti-Hero", "Bad Blood", "All Too Well", "the scarf", "Cruel Summer", "Karma", "22"],
+  "Broadway musicals":["Hamilton", "Cats", "Wicked", "Rent", "Les Mis", "Phantom", "Annie", "Grease", "Chicago", "Fiddler on the Roof"],
+  "Shakespeare plays":["Hamlet", "Macbeth", "Othello", "King Lear", "The Tempest", "Twelfth Night", "Romeo and Juliet", "Richard III", "Much Ado", "Titus Andronicus"],
+  "Famous painters":["Van Gogh", "Picasso", "Monet", "Bob Ross", "Warhol", "Da Vinci", "Dalí", "Rembrandt", "Frida Kahlo", "Jackson Pollock"],
+  "Constellations":["Orion's belt", "Big Dipper", "Cassiopeia", "Leo", "Gemini", "Taurus", "Scorpius", "Pegasus", "Andromeda", "Hercules"],
+  "Periodic table elements":["gold", "helium", "iron", "oxygen", "neon", "mercury", "lead", "uranium", "carbon", "tin"],
+  "Musical instruments":["lute", "kazoo", "trombone", "cowbell", "harp", "bagpipes", "banjo", "oboe", "tuba", "triangle"],
+  "Kitchen appliances":["toaster", "blender", "air fryer", "microwave", "dishwasher", "KitchenAid", "Crock-Pot", "George Foreman", "Keurig", "garbage disposal"],
+  "Power tools":["chainsaw", "drill", "nail gun", "sander", "jigsaw", "leaf blower", "DeWalt", "extension cord", "lost finger", "safety goggles"],
+  "Office supplies":["stapler", "Post-it", "paper clip", "Sharpie", "toner", "three-hole punch", "Wite-Out", "binder", "rubber band", "swivel chair"],
+  "Spices and herbs":["thyme", "sage", "oregano", "cumin", "paprika", "Old Spice", "basil", "rosemary", "cinnamon", "saffron"],
+  "Cheeses":["brie", "cheddar", "gouda", "feta", "Swiss", "Velveeta", "blue", "string", "Parmesan", "Limburger"],
+  "Pasta shapes":["penne", "rigatoni", "bow tie", "linguine", "macaroni", "fusilli", "ravioli", "angel hair", "orzo", "SpaghettiOs"],
+  "Sneaker brands":["Nike", "Adidas", "Reebok", "Converse", "Vans", "Puma", "New Balance", "Jordans", "Skechers", "Keds"],
+  "Perfume brands":["Chanel No. 5", "Dior", "Calvin Klein", "Old Spice", "Axe", "Gucci", "Britney's Fantasy", "Drakkar Noir", "Brut", "Versace"],
+  "Airlines":["Delta", "Southwest", "Spirit", "United", "JetBlue", "Frontier", "American", "Lufthansa", "Pan Am", "Biscoff"],
+  "Social media apps":["TikTok", "Instagram", "Facebook", "Snapchat", "Twitter", "LinkedIn", "Reddit", "MySpace", "BeReal", "Vine"],
+  "Programming languages":["Java", "Python", "Ruby", "C++", "JavaScript", "COBOL", "Swift", "Rust", "BASIC", "Pascal"],
+  "Knots":["bowline", "slipknot", "square knot", "noose", "Windsor", "clove hitch", "granny knot", "shoelaces", "bunny ears", "Boy Scouts"],
+  "Chess openings":["Queen's Gambit", "Sicilian", "pawn to e4", "King's Indian", "Ruy Lopez", "Caro-Kann", "the English", "the French", "castle early", "Bobby Fischer"],
+  "1920s slang":["bee's knees", "cat's pajamas", "speakeasy", "flapper", "bootleg", "the bank's closed", "hotsy-totsy", "giggle water", "big cheese", "23 skidoo"],
+  "1950s greaser slang":["daddy-o", "made in the shade", "hot rod", "pomade", "rumble", "drag race", "leather jacket", "the Fonz", "cruisin'", "cool it"],
+  "1960s hippie slang":["groovy", "far out", "dig it", "peace out", "flower child", "the Man", "bummer", "tie-dye", "free love", "Woodstock"],
+  "1970s disco slang":["boogie", "get down", "funky", "jive turkey", "dy-no-mite", "right on", "hustle", "platform shoes", "Studio 54", "foxy"],
+  "1980s slang":["totally tubular", "gag me with a spoon", "radical", "gnarly", "bodacious", "psych", "grody", "like, totally", "take a chill pill", "Valley girl"],
+  "1990s slang":["as if", "whatever", "talk to the hand", "da bomb", "all that and a bag of chips", "booyah", "phat", "my bad", "don't have a cow", "not"],
+  "2000s slang":["bling", "fo' shizzle", "crunk", "that's hot", "off the hook", "my bad", "crackalackin", "emo", "holla", "badonkadonk"],
+  "Gen Z slang":["no cap", "rizz", "slay", "bussin", "sus", "delulu", "bet", "mid", "it's giving", "skibidi"],
+  "Victorian slang":["bang up to the elephant", "poked up", "gigglemug", "bricky", "butter upon bacon", "mutton shunter", "not up to Dick", "chuckaboo", "got the morbs", "podsnappery"],
+  "Old West slang":["varmint", "tenderfoot", "reckon", "hornswoggle", "high noon", "tarnation", "vittles", "posse", "draw", "Boot Hill"],
+  "Pirate slang":["ahoy", "matey", "avast", "shiver me timbers", "landlubber", "scurvy dog", "booty", "walk the plank", "yo ho ho", "Davy Jones"],
+  "Cockney rhyming slang":["apples and pears", "trouble and strife", "dog and bone", "porky pies", "plates of meat", "Adam and Eve", "butcher's hook", "Barnet fair", "tea leaf", "brown bread"],
+  "Surfer slang":["hang ten", "gnarly", "wipeout", "cowabunga", "shred", "stoked", "the barrel", "hodad", "swell", "dude"],
+  "Beatnik slang":["daddy-o", "dig", "cool cat", "the pad", "bongos", "beret", "far gone", "square", "crazy, man", "snap your fingers"],
+  "Hip-hop slang":["dope", "fly", "the crib", "ice", "flow", "fresh", "the block", "drip", "mic drop", "word"],
+  "Corporate buzzwords":["synergy", "circle back", "leverage", "bandwidth", "deep dive", "low-hanging fruit", "move the needle", "touch base", "paradigm", "alignment"],
+  "Tech startup buzzwords":["disrupt", "pivot", "unicorn", "scale", "Series A", "MVP", "move fast and break things", "beta", "the cloud", "kombucha on tap"],
+  "Office jargon":["per my last email", "reply all", "out of office", "the printer", "casual Friday", "HR", "PTO", "mandatory fun", "action item", "TPS reports"],
+  "Things a cop would say":["license and registration", "freeze", "you have the right", "step out of the car", "ten-four", "move along", "nothing to see here", "hands up", "how fast were you going", "doughnuts"],
+  "Things a noir detective would say":["she walked in", "trouble", "dame", "legs", "whiskey", "the rain", "it was a quiet night", "the big sleep", "cigarette smoke", "case closed"],
+  "Things a used car salesman would say":["one owner", "low miles", "grandma drove it", "what'll it take", "cream puff", "no money down", "let me ask my manager", "certified", "kick the tires", "runs like a dream"],
+  "Things a golf announcer would say":["a hush falls", "what a putt", "the back nine", "fore", "in the rough", "Tiger", "birdie", "the green jacket", "he'll want that back", "a sand trap"],
+  "Things a boxing announcer would say":["let's get ready to rumble", "in this corner", "the undisputed", "weighing in at", "down goes Frazier", "the bell", "split decision", "knockout", "he's on the ropes", "heavyweight"],
+  "Things a game show host would say":["come on down", "is that your final answer", "survey says", "behind door number one", "a brand-new car", "I'd like to buy a vowel", "tell him what he's won", "you're the weakest link", "bonus round", "spin the wheel"],
+  "Things a flight attendant would say":["seat backs up", "tray tables", "peanuts or pretzels", "buh-bye", "exits are here and here", "your own mask first", "stow your bags", "turbulence", "buckle up", "chicken or pasta"],
+  "Things a drill sergeant would say":["drop and give me twenty", "maggot", "atten-hut", "at ease", "I can't hear you", "left, right, left", "sir, yes sir", "move it", "is that a smile", "your mother isn't here"],
+  "Things a yoga instructor would say":["namaste", "breathe into it", "listen to your body", "downward dog", "find your center", "engage your core", "soften your gaze", "set an intention", "let that go", "melt into the mat"],
+  "Things a mob boss would say":["an offer he can't refuse", "the family", "sleeps with the fishes", "this thing of ours", "capisce", "respect", "you come to me", "take care of him", "concrete shoes", "leave the gun"],
+  "Things a cowboy would say":["howdy", "yee-haw", "partner", "giddy-up", "this town ain't big enough", "much obliged", "reckon", "whoa, Nelly", "little lady", "ride at dawn"],
+  "Things a wizard would say":["you shall not pass", "abracadabra", "the prophecy", "fetch my staff", "a wizard is never late", "the stars are right", "speak, friend", "hocus-pocus", "fly, you fools", "the potion"],
+  "Things a knight would say":["m'lady", "have at thee", "I yield", "for honor", "my sword is yours", "the Grail", "'tis but a scratch", "to the joust", "my steed", "Ni"],
+  "Things a sea captain would say":["land ho", "all hands on deck", "full speed ahead", "abandon ship", "iceberg", "a storm's comin'", "batten the hatches", "she's a fine vessel", "Moby Dick", "steady as she goes"],
+  "Things a carnival barker would say":["step right up", "three balls for a dollar", "guess your weight", "the bearded lady", "every player wins", "one thin dime", "see the amazing", "win a prize for the lady", "don't be shy", "hurry, hurry"],
+  "Things a televangelist would say":["praise Jesus", "hallelujah", "send your check", "be healed", "can I get an amen", "private jet", "the devil", "operators are standing by", "plant a seed", "tears and mascara"],
+  "Things a conspiracy theorist would say":["wake up, sheeple", "do your own research", "the moon landing", "Area 51", "chemtrails", "lizard people", "follow the money", "the grassy knoll", "tinfoil hat", "birds aren't real"],
+  "Things a weatherman would say":["partly cloudy", "back to you, Bob", "a cold front", "Doppler", "ten percent chance", "bundle up", "wind chill", "the seven-day", "high pressure", "Groundhog Day"],
+  "Things a magician would say":["pick a card", "abracadabra", "nothing up my sleeve", "ta-da", "is this your card", "my lovely assistant", "watch closely", "the rabbit", "a volunteer", "now you see it"],
+  "Things an infomercial host would say":["but wait, there's more", "only $19.99", "act now", "call in the next ten minutes", "it slices, it dices", "set it and forget it", "has this ever happened to you", "shipping and handling", "not sold in stores", "order now"],
+  "Things a nature documentary narrator would say":["in the wild", "the male displays", "circle of life", "mating season", "the watering hole", "she waits", "the weakest is left behind", "remarkable", "David Attenborough", "nature is cruel"],
+  "Things a therapist would say":["how does that make you feel", "our time is up", "tell me about your mother", "let's sit with that", "boundaries", "I'm hearing that", "childhood", "tissues", "what comes up", "same time next week"],
+  "Things a waiter would say":["still or sparkling", "are we still working on that", "the specials tonight", "my name is Chad", "excellent choice", "room for dessert", "more bread", "who had the salmon", "careful, hot plate", "no rush on the check"],
+  "Things a substitute teacher would say":["settle down", "I can wait", "let's watch a movie", "is that your real name", "your teacher left a note", "call me Mr. Dave", "A-A-Ron", "work quietly", "nobody told me that", "wheel in the TV"],
+  "Things a lifeguard would say":["no running", "adult swim", "out of the pool", "shark", "sunscreen", "whistle", "no diving", "Baywatch", "stay in the shallow end", "wait thirty minutes"],
+  "Musical genres":["jazz", "country", "polka", "death metal", "disco", "hip-hop", "yacht rock", "reggae", "smooth jazz", "EDM"],
+  "One-hit wonders":["Macarena", "Ice Ice Baby", "Who Let the Dogs Out", "Tubthumping", "Take On Me", "I'm Too Sexy", "Mambo No. 5", "Come On Eileen", "Gangnam Style", "My Sharona"],
+  "Boy bands":["NSYNC", "Backstreet Boys", "One Direction", "New Kids", "BTS", "98 Degrees", "Boyz II Men", "Justin's ramen hair", "Hanson", "matching outfits"],
+  "Divas":["Mariah", "Whitney", "Celine", "Cher", "Beyoncé", "Aretha", "Barbra", "Patti LaBelle", "Madonna", "Diana Ross"],
+  "Country song topics":["the truck", "the dog died", "cold beer", "Mama", "dirt road", "she left", "blue jeans", "whiskey", "tailgate", "Friday night"],
+  "Christian rock phrases":["lift me up", "washed in the blood", "on my knees", "Creed", "hands in the air", "your grace", "the fire", "I surrender", "youth group", "arms wide open"],
+  "Karaoke staples":["Don't Stop Believin'", "Sweet Caroline", "I Will Survive", "Bohemian Rhapsody", "Livin' on a Prayer", "Friends in Low Places", "Total Eclipse", "Dancing Queen", "Summer Nights", "Baby Got Back"],
+  "Jazz terms":["scat", "swing", "bebop", "riff", "blue note", "the bridge", "take five", "Miles Davis", "improvise", "smoky club"],
+  "Opera terms":["aria", "soprano", "diva", "the fat lady", "libretto", "baritone", "Pavarotti", "encore", "Viking horns", "Figaro"],
+  "Rappers":["Snoop Dogg", "Eminem", "Jay-Z", "Biggie", "Tupac", "Drake", "Ice Cube", "Vanilla Ice", "Cardi B", "Flavor Flav"],
+  "Rock bands":["Led Zeppelin", "the Rolling Stones", "Queen", "AC/DC", "Nickelback", "Metallica", "KISS", "Aerosmith", "U2", "Nirvana"],
+  "Emo band names":["My Chemical Romance", "Fall Out Boy", "Panic! at the Disco", "Dashboard Confessional", "Paramore", "Taking Back Sunday", "Jimmy Eat World", "the Used", "eyeliner", "Hot Topic"],
+  "Musical theater songs":["Memory", "Defying Gravity", "I Dreamed a Dream", "Tomorrow", "My Shot", "Seasons of Love", "One Day More", "Don't Rain on My Parade", "All That Jazz", "If I Were a Rich Man"],
+  "Elvis songs":["Hound Dog", "Jailhouse Rock", "Love Me Tender", "Suspicious Minds", "Blue Suede Shoes", "All Shook Up", "Burning Love", "Heartbreak Hotel", "Viva Las Vegas", "Blue Christmas"],
+  "Motown hits":["My Girl", "Superstition", "I Want You Back", "Stop! In the Name of Love", "Heard It Through the Grapevine", "Please Mr. Postman", "Dancing in the Street", "the Supremes", "the Temptations", "Stevie Wonder"],
+  "Power ballads":["I Want to Know What Love Is", "Alone", "November Rain", "Every Rose Has Its Thorn", "Open Arms", "Total Eclipse of the Heart", "Meat Loaf", "wind machine", "lighters up", "key change"],
+  "Nursery rhymes":["Humpty Dumpty", "Jack and Jill", "Little Bo Peep", "Three Blind Mice", "Hickory Dickory Dock", "Mary's lamb", "Old King Cole", "Georgie Porgie", "Little Miss Muffet", "Jack Sprat"],
+  "Camp songs":["Kumbaya", "the bear song", "Boom Chicka Boom", "John Jacob Jingleheimer Schmidt", "Baby Shark", "On Top of Spaghetti", "ninety-nine bottles", "Row Your Boat", "Do Your Ears Hang Low", "the princess Pat"],
+  "Sea shanty themes":["the drunken sailor", "rum", "the whale", "the Wellerman", "heave ho", "shore leave", "the captain", "homesick", "the storm", "a girl in every port"],
+  "Shakespearean insults":["villain", "knave", "whoreson", "clotpole", "poisonous toad", "canker-blossom", "three-inch fool", "bolting-hutch", "boil", "varlet"],
+  "Elizabethan occupations":["bear-baiter", "apothecary", "blacksmith", "wet nurse", "groom of the stool", "town crier", "falconer", "tanner", "rat catcher", "player"],
+  "Royal titles":["king", "duke", "earl", "baron", "viscount", "your grace", "prince", "marquess", "dowager", "heir apparent"],
+  "Types of swords":["rapier", "broadsword", "katana", "scimitar", "saber", "Excalibur", "cutlass", "foil", "claymore", "lightsaber"],
+  "Castle parts":["moat", "drawbridge", "dungeon", "turret", "portcullis", "throne room", "battlements", "the keep", "tapestry", "secret passage"],
+  "Norse gods":["Odin", "Thor", "Loki", "Freya", "Heimdall", "Baldur", "Valhalla", "Mjölnir", "Ragnarök", "Chris Hemsworth"],
+  "Egyptian gods":["Ra", "Anubis", "Isis", "Osiris", "Horus", "Bastet", "Thoth", "Set", "the jackal head", "the pyramids"],
+  "Biblical figures":["Moses", "Noah", "Judas", "David", "Goliath", "Jonah", "Samson", "Eve", "Job", "Lazarus"],
+  "Explorers":["Columbus", "Magellan", "Marco Polo", "Lewis and Clark", "Shackleton", "Captain Cook", "Dora", "Amelia Earhart", "Ponce de León", "Neil Armstrong"],
+  "Inventors":["Edison", "Tesla", "Da Vinci", "Ben Franklin", "the Wright brothers", "Alexander Graham Bell", "Gutenberg", "Doc Brown", "Ron Popeil", "Eli Whitney"],
+  "Composers":["Mozart", "Beethoven", "Bach", "Chopin", "Tchaikovsky", "Wagner", "John Williams", "Hans Zimmer", "Vivaldi", "Liszt"],
+  "Philosophers":["Socrates", "Plato", "Nietzsche", "Descartes", "Aristotle", "Confucius", "Kant", "hemlock", "Machiavelli", "Voltaire"],
+  "Poets":["Poe", "Dickinson", "Robert Frost", "Whitman", "Dr. Seuss", "Shel Silverstein", "Dante", "Maya Angelou", "Byron", "Homer"],
+  "Wrestling moves":["chokeslam", "pile driver", "suplex", "the People's Elbow", "body slam", "steel chair", "figure four", "clothesline", "Stone Cold Stunner", "tap out"],
+  "Boxing terms":["jab", "uppercut", "knockout", "the ropes", "southpaw", "rope-a-dope", "the bell", "below the belt", "cutman", "throw in the towel"],
+  "Poker terms":["bluff", "fold", "all in", "full house", "royal flush", "ante", "the river", "call", "poker face", "pocket aces"],
+  "Casino games":["roulette", "blackjack", "craps", "slots", "baccarat", "Keno", "snake eyes", "the house wins", "free drinks", "Vegas"],
+  "Carnival games":["ring toss", "whack-a-mole", "the milk bottles", "dunk tank", "goldfish", "skee-ball", "the strongman bell", "balloon darts", "the giant teddy bear", "rigged"],
+  "Playground games":["tag", "hopscotch", "four square", "red rover", "hide and seek", "Simon says", "jump rope", "monkey bars", "duck, duck, goose", "you're it"],
+  "Summer camp activities":["archery", "canoeing", "friendship bracelets", "s'mores", "capture the flag", "ghost stories", "macaroni art", "poison ivy", "the trust fall", "mess hall"],
+  "Extreme sports":["skydiving", "bungee", "BASE jumping", "snowboarding", "Tony Hawk", "Red Bull", "parkour", "GoPro", "white water", "broken bones"],
+  "Fishing terms":["bait", "hook", "reel", "cast", "bobber", "tackle box", "the one that got away", "bass", "waders", "catch and release"],
+  "Golf terms":["birdie", "bogey", "par", "fore", "mulligan", "hole in one", "caddie", "sand trap", "nine iron", "the back nine"],
+  "Sailing terms":["starboard", "port", "mast", "jib", "knots", "anchor", "the boom", "capsize", "tack", "hull"],
+  "Military ranks":["private", "sergeant", "captain", "major", "colonel", "general", "admiral", "corporal", "lieutenant", "Cap'n Crunch"],
+  "Ice cream flavors":["vanilla", "rocky road", "mint chip", "Cherry Garcia", "pistachio", "butter pecan", "rum raisin", "cookie dough", "Neapolitan", "Phish Food"],
+  "Donut varieties":["glazed", "jelly", "Boston cream", "old-fashioned", "cruller", "powdered", "sprinkles", "bear claw", "Krispy Kreme", "the hole"],
+  "Pizza toppings":["pepperoni", "pineapple", "anchovies", "mushroom", "olives", "sausage", "extra cheese", "green pepper", "the crust", "Papa John"],
+  "Sandwiches":["BLT", "Reuben", "PB&J", "po'boy", "club", "grilled cheese", "sloppy Joe", "Philly cheesesteak", "Cubano", "hoagie"],
+  "State fair foods":["corn dog", "funnel cake", "fried Oreo", "turkey leg", "cotton candy", "fried butter", "blue ribbon pie", "lemonade", "elephant ear", "deep-fried Snickers"],
+  "Fast food menu items":["Big Mac", "Whopper", "McNuggets", "Crunchwrap", "Frosty", "Baconator", "Happy Meal", "Filet-O-Fish", "curly fries", "Doritos Locos"],
+  "Sushi rolls":["California", "spicy tuna", "rainbow", "dragon", "Philadelphia", "eel", "wasabi", "ginger", "soy sauce", "chopsticks"],
+  "Girl Scout cookies":["Thin Mints", "Samoas", "Tagalongs", "Do-si-dos", "Trefoils", "the sash", "the badge", "outside the grocery store", "the freezer", "a whole sleeve"],
+  "Breakfast cereal mascots":["Tony the Tiger", "Toucan Sam", "Cap'n Crunch", "the Trix Rabbit", "Count Chocula", "Lucky the Leprechaun", "Snap, Crackle, Pop", "Sonny the Cuckoo", "Franken Berry", "Dig'em Frog"],
+  "Regional American foods":["toasted ravioli", "deep dish", "gumbo", "lobster roll", "cheesesteak", "hotdish", "Skyline Chili", "grits", "brisket", "Provel"],
+  "BBQ dishes":["ribs", "brisket", "pulled pork", "burnt ends", "slaw", "baked beans", "cornbread", "dry rub", "the smoker", "sauce on your chin"],
+  "Occupations":["plumber", "dentist", "accountant", "barber", "mailman", "chef", "nurse", "realtor", "janitor", "Uber driver"],
+  "Medieval occupations":["blacksmith", "jester", "squire", "executioner", "alchemist", "monk", "cooper", "plague doctor", "peasant", "minstrel"],
+  "Crimes":["arson", "theft", "treason", "tax evasion", "fraud", "murder", "forgery", "jaywalking", "blackmail", "kidnapping"],
+  "Legal terms":["objection", "hearsay", "habeas corpus", "the defendant", "overruled", "plea deal", "subpoena", "pro bono", "the bar", "I rest my case"],
+  "Medical terms":["stat", "biopsy", "scalpel", "code blue", "benign", "stethoscope", "prognosis", "IV drip", "turn and cough", "Grey's Anatomy"],
+  "Weather phenomena":["tornado", "fog", "hail", "rainbow", "lightning", "monsoon", "polar vortex", "El Niño", "northern lights", "heat wave"],
+  "Natural disasters":["earthquake", "volcano", "hurricane", "tsunami", "flood", "avalanche", "wildfire", "Pompeii", "FEMA", "the Dust Bowl"],
+  "Sea creatures":["octopus", "jellyfish", "narwhal", "lobster", "seahorse", "manatee", "squid", "blobfish", "SpongeBob", "stingray"],
+  "Birds of prey":["eagle", "hawk", "falcon", "owl", "vulture", "osprey", "condor", "talons", "the glove", "Hedwig"],
+  "Insects":["bee", "cockroach", "mosquito", "ant", "butterfly", "beetle", "praying mantis", "termite", "ladybug", "Raid"],
+  "Farm animals":["cow", "pig", "chicken", "goat", "sheep", "horse", "rooster", "Old MacDonald", "Babe", "Wilbur"],
+  "Mythical creatures":["dragon", "unicorn", "mermaid", "centaur", "griffin", "phoenix", "minotaur", "Medusa", "Cyclops", "Kraken"],
+  "Horror movie tropes":["the call's inside the house", "don't go in the basement", "final girl", "the car won't start", "creepy doll", "let's split up", "no signal", "hockey mask", "the mirror", "one last scare"],
+  "Rom-com tropes":["the airport run", "in the rain", "enemies to lovers", "the best friend", "the makeover", "fake dating", "spilled coffee", "only one bed", "the bet", "Hugh Grant"],
+  "Action movie clichés":["cut the red wire", "I'm too old for this", "one last job", "don't look at the explosion", "the vest", "Michael Bay", "the car chase", "it's personal", "the henchman", "Bruce Willis"],
+  "Sitcom tropes":["laugh track", "the couch", "the wacky neighbor", "two dates at once", "the very special episode", "clip show", "will they, won't they", "stuck in an elevator", "the catchphrase", "freeze frame"],
+  "Reality TV shows":["Survivor", "The Bachelor", "Jersey Shore", "Real Housewives", "Love Island", "The Kardashians", "Big Brother", "Storage Wars", "Hoarders", "Too Hot to Handle"],
+  "Game shows":["Jeopardy", "Wheel of Fortune", "The Price Is Right", "Family Feud", "Who Wants to Be a Millionaire", "Deal or No Deal", "Legends of the Hidden Temple", "Alex Trebek", "Vanna White", "Steve Harvey"],
+  "Infomercial products":["Snuggie", "ShamWow", "Slap Chop", "OxiClean", "Flowbee", "Bowflex", "ThighMaster", "Magic Bullet", "Billy Mays", "Ginsu knives"],
+  "As Seen on TV products":["Chia Pet", "the Clapper", "Shake Weight", "Flex Seal", "Snuggie", "Pillow Pets", "Ped Egg", "Squatty Potty", "Big Mouth Billy Bass", "spray-on hair"],
+  "Urban legends":["the hook hand", "alligators in the sewer", "Bloody Mary", "the kidney in the ice bath", "Slender Man", "razor in the apple", "the vanishing hitchhiker", "Pop Rocks and Coke", "the babysitter", "flash your headlights"],
+  "Superstitions":["black cat", "broken mirror", "Friday the 13th", "the ladder", "spilled salt", "four-leaf clover", "knock on wood", "rabbit's foot", "say Macbeth", "fingers crossed"],
+  "Zodiac signs":["Leo", "Virgo", "Scorpio", "Gemini", "Taurus", "Pisces", "Libra", "Mercury in retrograde", "what's your sign", "Capricorn"],
+  "Tarot cards":["Death", "the Fool", "the Tower", "the Lovers", "the Hanged Man", "the Devil", "the Magician", "the Empress", "Wheel of Fortune", "Strength"],
+  "Gemstones":["diamond", "ruby", "emerald", "sapphire", "pearl", "opal", "topaz", "amethyst", "cubic zirconia", "the Hope Diamond"],
+  "Flowers":["rose", "daisy", "tulip", "lily", "orchid", "sunflower", "daffodil", "Venus flytrap", "peony", "1-800-Flowers"],
+  "Trees":["oak", "willow", "maple", "pine", "birch", "redwood", "palm", "bonsai", "the Giving Tree", "Groot"],
+  "Car parts":["brakes", "muffler", "clutch", "spark plug", "transmission", "radiator", "airbag", "check engine light", "hubcap", "catalytic converter"],
+  "Tools in a garage":["hammer", "wrench", "pliers", "screwdriver", "ladder", "duct tape", "WD-40", "level", "the ten-millimeter socket", "vise"],
+  "Things in a junk drawer":["dead batteries", "twist ties", "soy sauce packets", "takeout menu", "mystery key", "tape measure", "birthday candles", "rubber bands", "old phone charger", "one Allen wrench"],
+  "Things in a purse":["lipstick", "gum", "receipts", "Advil", "hand sanitizer", "keys", "tampon", "Werther's", "tissue", "a second purse"],
+  "Things at a hardware store":["paint chips", "nails", "plywood", "caulk", "light bulbs", "the hot dog stand", "a man named Gary", "lumber", "toilet display", "key machine"],
+  "Airport announcements":["now boarding group nine", "gate change", "unattended bag", "final call", "delayed", "please report to", "the white zone", "preboarding", "overbooked", "mind the walkway"],
+  "Wedding traditions":["something blue", "the bouquet", "the garter", "first dance", "throw the rice", "the veil", "cut the cake", "speak now", "give her away", "Here Comes the Bride"],
+  "Prom clichés":["the corsage", "the limo", "spiked punch", "prom king", "the slow dance", "rented tux", "the after-party", "Carrie", "awkward photos", "the promposal"],
+  "HOA violations":["the flamingo", "the fence", "wrong paint", "trash cans", "tall grass", "the boat", "Christmas lights in March", "the inflatable", "loud music", "Karen"],
+  "Real estate terms":["cozy", "fixer-upper", "escrow", "location, location, location", "curb appeal", "open house", "good bones", "closing costs", "half bath", "motivated seller"],
+  "Types of hats":["fedora", "beret", "sombrero", "top hat", "beanie", "bowler", "cowboy", "crown", "Abe Lincoln", "bucket"],
+  "Types of shoes":["Crocs", "loafers", "stilettos", "flip-flops", "clogs", "Uggs", "boots", "glass slipper", "platforms", "Birkenstocks"],
+  "Mustache styles":["handlebar", "Tom Selleck", "Fu Manchu", "pencil", "walrus", "the Hulk Hogan", "Salvador Dalí", "Movember", "Ned Flanders", "Ted Lasso"],
+  "Haircuts":["mullet", "mohawk", "bowl cut", "buzz cut", "the Rachel", "bangs", "pixie", "Supercuts", "man bun", "comb-over"],
+  "Dances from the past century":["the Macarena", "the Charleston", "the Twist", "Moonwalk", "the Hustle", "Electric Slide", "the Running Man", "Gangnam Style", "the Floss", "the Dougie"],
+  "Terms of endearment":["honey", "sweetheart", "boo", "darling", "pumpkin", "babe", "sugar", "my little cabbage", "Schmoopie", "snookums"],
+  "Ways to say goodbye":["adieu", "ciao", "later, gator", "peace out", "hasta la vista", "smell ya later", "toodle-oo", "the Irish goodbye", "parting is such sweet sorrow", "so long, farewell"],
+  "Ways to say hello":["howdy", "what's up", "good morrow", "hey, girl", "aloha", "yo", "top of the morning", "hail", "g'day", "how you doin'"],
+  "Old-timey exclamations":["great Scott", "by Jove", "heavens to Betsy", "good gravy", "jumpin' Jehoshaphat", "zounds", "balderdash", "gadzooks", "land sakes", "eureka"],
+  "Minced oaths":["gosh darn", "heck", "shucks", "jeez Louise", "fudge", "holy moly", "son of a biscuit", "what the Sam Hill", "dagnabbit", "'sblood"],
+  "Excuses for being late":["traffic", "the dog", "my alarm", "the train", "the babysitter", "daylight saving", "I got pulled over", "couldn't find parking", "I was on time in my heart", "Starbucks line"],
+  "Pickup lines":["did it hurt when you fell", "come here often", "heaven's missing an angel", "are you a parking ticket", "is it hot in here", "what's your sign", "I lost my number", "your place or mine", "Netflix and chill", "shall I compare thee"],
+  "Fortune cookie fortunes":["you will travel", "lucky numbers", "a stranger awaits", "in bed", "great wealth is coming", "Panda Express", "help, I'm trapped", "patience is a virtue", "learn Chinese", "a fresh start"],
+  "Motivational poster phrases":["hang in there", "teamwork", "reach for the stars", "the kitten", "no I in team", "believe", "attitude", "the eagle", "live, laugh, love", "the rowing crew"],
+  "Bumper stickers":["honk if you", "my other car", "Baby on Board", "coexist", "student of the month", "Salt Life", "How's my driving", "26.2", "stick-figure family", "I brake for"],
+  "Yearbook quotes":["have a great summer", "never change", "stay cool", "HAGS", "most likely to", "YOLO", "class clown", "call me", "Michael Scott", "don't cry because it's over"],
+  "Wedding toasts clichés":["for those who don't know me", "Webster's defines love", "clink the glass", "I've known him since", "I never thought he'd settle down", "you're gaining a son", "open bar", "happy wife, happy life", "raise a glass", "happily ever after"],
+  "Famous last words":["et tu, Brute", "hold my beer", "watch this", "Rosebud", "I'll be right back", "what does this button do", "trust me", "it's not loaded", "the rest is silence", "I think I saw something"],
+  "Famous duos":["Batman and Robin", "Bonnie and Clyde", "Romeo and Juliet", "Bert and Ernie", "Thelma and Louise", "Simon and Garfunkel", "peanut butter and jelly", "Sonny and Cher", "Sherlock and Watson", "Siegfried and Roy"],
+  "Famous rivalries":["Coke and Pepsi", "Yankees and Red Sox", "Montague and Capulet", "Ali and Frazier", "Tom and Jerry", "Edison and Tesla", "Biggie and Tupac", "Burr and Hamilton", "Cubs and Cardinals", "Bugs and Elmer"],
+  "TV catchphrases":["how you doin'", "did I do that", "bazinga", "d'oh", "you're fired", "yada yada", "live long and prosper", "that's what she said", "Norm", "whatchu talkin' 'bout"],
+  "Superhero catchphrases":["I'm Batman", "Hulk smash", "it's clobberin' time", "up, up and away", "I can do this all day", "with great power", "I am Iron Man", "Avengers, assemble", "to the Batmobile", "by the power of Grayskull"],
+  "Movie taglines":["in space no one can hear you scream", "just when you thought it was safe", "who you gonna call", "the truth is out there", "be afraid", "in a world", "love means never", "coming this summer", "one ring", "you'll believe a man can fly"],
+  "Sports clichés":["give 110 percent", "one game at a time", "leave it on the field", "no I in team", "it's gut-check time", "they wanted it more", "momentum", "Cinderella story", "the wire", "defense wins championships"],
+  "Post-game interview clichés":["credit to my teammates", "we executed", "thank God", "it is what it is", "take it one game at a time", "hats off to them", "we left it out there", "watch the tape", "the fans", "I'm just happy to be here"],
+  "Coach speak":["walk it off", "take a knee", "run it again", "hustle", "two laps", "I'm not mad", "bring it in", "what are you, tired", "shake his hand", "Gatorade"],
+  "Diner lingo":["Adam and Eve on a raft", "hold the mayo", "over easy", "eighty-six it", "order up", "burn one", "a cup of joe", "whiskey down", "draw one", "on the fly"],
+  "Trucker CB slang":["ten-four, good buddy", "breaker breaker", "smokey", "what's your twenty", "bear trap", "hammer down", "alligator in the road", "lot lizard", "over and out", "Convoy"],
+  "Radio DJ phrases":["traffic on the eights", "caller number nine", "the morning zoo", "you're listening to", "coming up next", "long-time listener", "smooth jazz", "twenty minutes nonstop", "air horn", "that was"],
+  "Auctioneer phrases":["going once", "going twice", "sold", "do I hear", "who'll give me", "lot number", "the paddle", "the gentleman in the back", "hammer price", "yep"],
+  "Renaissance faire phrases":["huzzah", "m'lady", "good morrow", "turkey leg", "prithee", "mead", "ye olde", "my lord", "to the privy", "joust"],
+  "French phrases everyone knows":["bonjour", "c'est la vie", "ooh la la", "voilà", "déjà vu", "merci", "bon appétit", "voulez-vous coucher", "sacré bleu", "je ne sais quoi"],
+  "Latin phrases":["carpe diem", "et tu, Brute", "veni, vidi, vici", "E pluribus unum", "alma mater", "mea culpa", "habeas corpus", "quid pro quo", "caveat emptor", "in vino veritas"],
+  "Yiddish words":["schmuck", "oy vey", "chutzpah", "klutz", "schlep", "mensch", "schmutz", "nosh", "kvetch", "tuchus"],
+  "Aussie slang":["g'day", "mate", "barbie", "crikey", "down under", "bloke", "dingo", "vegemite", "brekkie", "Crocodile Dundee"],
+  "Southern sayings":["bless your heart", "fixin' to", "y'all", "madder than a wet hen", "over yonder", "sweet tea", "hold your horses", "well, I declare", "Lord willing", "that dog won't hunt"],
+  "Midwest sayings":["ope", "you betcha", "let me sneak past ya", "welp", "ranch", "drive safe, watch for deer", "a real good deal", "uff da", "pop", "slaps knees"],
+  "Nautical idioms":["three sheets to the wind", "all in the same boat", "learn the ropes", "batten the hatches", "smooth sailing", "shape up or ship out", "any port in a storm", "run a tight ship", "rock the boat", "in deep water"],
+  "Cooking idioms":["out of the frying pan", "too many cooks", "spill the beans", "piece of cake", "half-baked", "bring home the bacon", "stew in it", "salt in the wound", "easy as pie", "stir the pot"],
+  "Weather idioms":["raining cats and dogs", "under the weather", "steal my thunder", "cloud nine", "perfect storm", "snowed under", "break the ice", "silver lining", "fair-weather friend", "storm in a teacup"],
+  "Collective nouns for animals":["murder of crows", "pride of lions", "gaggle of geese", "parliament of owls", "school of fish", "herd of cows", "swarm of bees", "pack of wolves", "crash of rhinos", "flamboyance of flamingos"],
+  "Units of measurement":["inch", "pound", "gallon", "mile", "teaspoon", "degree", "acre", "liter", "football field", "a smidge"],
+  "Old units of measurement":["furlong", "fathom", "cubit", "league", "hogshead", "stone", "peck", "dram", "bushel", "hand"],
+  "Onomatopoeia":["bang", "buzz", "splat", "crash", "hiss", "boing", "sizzle", "pow", "drip", "achoo"],
+  "Oxymorons":["jumbo shrimp", "deafening silence", "act natural", "pretty ugly", "old news", "living dead", "bittersweet", "military intelligence", "open secret", "sweet sorrow"],
+  "Portmanteaus":["brunch", "spork", "Bennifer", "Labradoodle", "hangry", "mansplain", "frenemy", "Brangelina", "staycation", "smog"],
+  "Palindromes":["racecar", "mom", "taco cat", "kayak", "level", "Bob", "madam, I'm Adam", "A man, a plan, a canal", "Hannah", "noon"],
+  "Tongue twisters":["Peter Piper", "she sells seashells", "woodchuck", "rubber baby buggy bumpers", "toy boat", "Fuzzy Wuzzy", "unique New York", "red leather, yellow leather", "Betty Botter", "the sixth sick sheikh"],
+  "Ballet terms":["plié", "tutu", "pirouette", "pointe", "barre", "arabesque", "relevé", "Swan Lake", "Baryshnikov", "The Nutcracker"],
+  "Circus acts":["trapeze", "lion tamer", "human cannonball", "clown car", "tightrope", "the strongman", "fire eater", "juggler", "elephants", "Barnum"],
+  "Magic trick names":["sawing her in half", "pick a card", "rabbit in the hat", "the vanishing coin", "linking rings", "water torture cell", "levitation", "cup and ball", "Houdini", "David Copperfield"],
+  "Firework types":["Roman candle", "sparkler", "bottle rocket", "M-80", "cherry bomb", "the finale", "fountain", "snakes", "the Fourth of July", "missing eyebrows"],
+  "Cocktail names":["Sex on the Beach", "Harvey Wallbanger", "Old Fashioned", "Fuzzy Navel", "Dark 'n' Stormy", "White Russian", "Tequila Sunrise", "Mudslide", "Rusty Nail", "Screwdriver"],
+  "Types of tea":["Earl Grey", "chamomile", "green", "chai", "Lipton", "sweet", "matcha", "oolong", "Long Island", "Boston Harbor"],
+  "Wine terms":["full-bodied", "notes of oak", "the cork", "tannins", "legs", "let it breathe", "vintage", "Two-Buck Chuck", "sommelier", "dry"],
+  "Whiskey terms":["neat", "on the rocks", "single malt", "bourbon", "barrel", "proof", "Jack Daniel's", "the angel's share", "Pappy Van Winkle", "rye"],
+  "Barista terms":["venti", "foam", "a pump of vanilla", "oat milk", "misspelled name", "half-caf", "tamp", "extra shot", "pour-over", "tip jar"],
+  "Space terms":["black hole", "orbit", "light-year", "supernova", "Houston", "zero gravity", "Milky Way", "Uranus", "asteroid", "liftoff"],
+  "Anatomy terms":["spleen", "clavicle", "gluteus maximus", "funny bone", "femur", "coccyx", "uvula", "Achilles tendon", "kneecap", "appendix"],
+  "Geology terms":["magma", "fault line", "erosion", "bedrock", "quartz", "tectonic plate", "fossil", "sediment", "crust", "gneiss"],
+  "D&D terms":["dungeon master", "natural twenty", "roll for initiative", "saving throw", "beholder", "hit points", "half-elf bard", "charisma", "Mountain Dew", "Mom's basement"],
+  "Arcade games":["Pac-Man", "Skee-Ball", "Dance Dance Revolution", "Donkey Kong", "Street Fighter", "the claw", "Galaga", "Frogger", "air hockey", "Chuck E. Cheese"],
+  "State nicknames":["Show-Me State", "Sunshine State", "Lone Star", "Garden State", "Aloha State", "Golden State", "Peach State", "Buckeye State", "Empire State", "Granite State"],
+  "City nicknames":["the Big Apple", "Windy City", "Sin City", "Motor City", "the Big Easy", "City of Angels", "Gateway to the West", "Beantown", "Music City", "City of Brotherly Love"],
+  "Baby gear":["diaper", "binky", "stroller", "bottle", "car seat", "Diaper Genie", "BabyBjörn", "rattle", "onesie", "monitor"],
+  "Things in a glove compartment":["registration", "napkins", "tire gauge", "flashlight", "melted ChapStick", "ketchup packets", "the manual", "no gloves", "old CD", "parking ticket"],
+  "Things at a garage sale":["VHS tapes", "exercise bike", "Beanie Babies", "lamp", "board game, one piece missing", "bread machine", "baby clothes", "a quarter", "golf clubs", "is this for sale"],
+  "Hotel amenities":["tiny shampoo", "ice machine", "continental breakfast", "the Bible", "minibar", "turndown mint", "Do Not Disturb", "the pool", "the waffle maker", "the robe"],
+  "Cruise ship activities":["shuffleboard", "the buffet", "bingo", "the conga line", "towel animals", "karaoke", "norovirus", "hot tub", "Captain Stubing", "the casino"],
+  "Theme park rides":["teacups", "Tower of Terror", "It's a Small World", "log flume", "the Tilt-A-Whirl", "bumper cars", "Space Mountain", "you must be this tall", "roller coaster", "merry-go-round"],
+  "Road trip games":["I spy", "license plates", "Punch Buggy", "the alphabet game", "twenty questions", "the quiet game", "Mad Libs", "would you rather", "are we there yet", "don't make me turn around"],
+  "Campfire activities":["s'mores", "ghost stories", "Wonderwall", "hot dogs", "Kumbaya", "poking it with a stick", "chair in the smoke", "stargazing", "bug spray", "flashlight under the chin"],
+  "Smells you can't unsmell":["the port-a-potty", "gym bag", "microwaved fish", "skunk", "wet dog", "the diaper", "Axe body spray", "old milk", "Subway", "burnt hair"],
+  "Sounds in an old house":["creak", "the pipes", "the furnace", "footsteps", "a door upstairs", "mice", "the wind", "drip", "the clock", "something in the attic"],
+  "Textures that feel wrong":["wet sock", "velvet", "chalkboard", "Styrofoam", "raw chicken", "microfiber", "wet bread", "cotton balls", "sand in the sheets", "hair in the drain"],
+  "Colors of the sky":["baby blue", "pink", "blood red", "steel gray", "tornado green", "gold", "cotton candy", "black as pitch", "lavender", "Bob Ross"],
+  "Tastes you can't describe":["cilantro soap", "pennies", "kombucha", "La Croix", "black licorice", "Vegemite", "orange juice after toothpaste", "durian", "cough syrup", "Malört"],
+  "Things that squeak":["the mouse", "the hinge", "sneakers", "dog toy", "bedsprings", "the clown's nose", "rubber duck", "shopping cart", "balloon", "Mickey"],
+  "Things that glow":["firefly", "the moon", "lava lamp", "neon sign", "E.T.'s finger", "Kryptonite", "jellyfish", "phone at 3 a.m.", "Rudolph", "Chernobyl"],
+  "Things you find in the couch":["the remote", "loose change", "Cheetos", "a sock", "hair tie", "popcorn", "pen cap", "LEGO", "Grandpa's teeth", "crumbs"],
+  "Things at the bottom of a bag":["crumbs", "a melted Tic Tac", "receipts", "sand", "gum wrapper", "a penny", "dried-out pen", "lost earring", "the last fry", "keys"],
+  "Things you inherited":["the nose", "the debt", "the china", "Dad's temper", "the clock", "the bald spot", "a cursed doll", "the farm", "Grandma's ring", "the throne"],
+  "Things a grandma keeps":["Werther's", "plastic on the couch", "the good scissors", "sewing kit in the cookie tin", "coupons", "your baby teeth", "bread bags", "the photo album", "Vicks VapoRub", "a rosary"],
+  "Things a dad has in the garage":["WD-40", "coffee can of nails", "the good ladder", "beer fridge", "a boat motor", "New Balance", "tennis ball on a string", "old license plates", "the radio", "a project car"],
+  "Things a teenager hides":["the vape", "report card", "the diary", "White Claw", "a hickey", "browser history", "the dent in the car", "a boyfriend", "the tattoo", "a second Instagram"],
+  "Things a toddler thinks are toys":["the keys", "the outlet", "Tupperware", "the dog", "your phone", "the toilet", "a knife", "the cat's tail", "the box it came in", "the remote"],
+  "Things a cat knocks over":["the water glass", "the vase", "the Christmas tree", "the candle", "your coffee", "the plant", "a priceless heirloom", "the lamp", "the pen", "eye contact"],
+  "Types of laughs":["chuckle", "cackle", "giggle", "snort", "guffaw", "evil laugh", "Santa", "the Joker", "Seth Rogen", "nervous laugh"],
+  "Types of stares":["the thousand-yard", "the side-eye", "the death glare", "Medusa", "the smolder", "the cold shoulder", "puppy eyes", "the staring contest", "Mom's look", "Clint Eastwood"],
+  "Types of handshakes":["the dead fish", "the bone crusher", "the secret one", "fist bump", "the two-hander", "the politician", "sweaty palm", "pinky swear", "high five", "the deal with the devil"],
+  "Types of hugs":["the bear", "the side hug", "the back-pat", "the lingerer", "group hug", "the one-arm", "the ass-out", "Teletubbies", "free hugs", "the pickpocket"],
+  "Types of sighs":["the relief", "the lovesick", "the exhausted", "the passive-aggressive", "the dad getting up", "the teenager", "the bored", "the last breath", "Charlie Brown", "the meeting that could've been an email"],
+  "Types of doorbells":["ding-dong", "Ring camera", "the buzzer", "the knocker", "the Addams Family", "Westminster chimes", "ding-dong ditch", "Avon calling", "the gong", "a barking dog"],
+  "Types of ringtones":["the Nokia", "Crazy Frog", "marimba", "the old telephone", "vibrate", "Sexy Back", "the T-Mobile jingle", "at a funeral", "silent mode", "Who Let the Dogs Out"],
+  "Types of alarm sounds":["the rooster", "beep beep beep", "the snooze", "fire drill", "car alarm", "air raid siren", "smoke detector chirp", "I Got You Babe", "church bells", "the baby"],
+  "Types of applause":["standing ovation", "slow clap", "golf clap", "the one guy", "jazz hands", "snaps", "clap when the plane lands", "the encore", "canned", "between movements"],
+  "Types of silence":["awkward", "deafening", "moment of", "the library", "the silent treatment", "crickets", "before the storm", "the mime", "on mute", "the rest is silence"],
+  "Types of clouds":["cumulus", "storm cloud", "cirrus", "mushroom", "one shaped like a bunny", "the iCloud", "fog", "cloud nine", "the silver lining", "the vape"],
+  "Types of rocks":["granite", "marble", "Dwayne Johnson", "Plymouth", "pumice", "pet rock", "Pop Rocks", "Stonehenge", "slate", "between a rock and a hard place"],
+  "Types of dirt":["mud", "clay", "dust", "topsoil", "potting", "sand", "the grave", "under the fingernails", "gossip", "pay dirt"],
+  "Types of moss":["peat", "Spanish", "Kate", "Randy", "Irish", "reindeer", "a rolling stone", "sphagnum", "the north side of the tree", "Chia Pet"],
+  "Types of mushrooms":["portobello", "shiitake", "truffle", "button", "morel", "toadstool", "magic", "Mario", "death cap", "The Last of Us"],
+  "Things at a wedding reception":["open bar", "the Cha Cha Slide", "the drunk uncle", "the cake", "the garter", "chicken or fish", "photo booth", "the toast", "Mason jars", "the ex"],
+  "Things at a funeral":["the casket", "lilies", "black veil", "the eulogy", "the widow", "ham sandwiches", "the will", "organ music", "a mistress", "ashes"],
+  "Things at a graduation":["cap and gown", "the tassel", "Pomp and Circumstance", "the valedictorian", "air horn", "student debt", "hold your applause", "diploma", "grandma's camera", "Oh, the Places You'll Go"],
+  "Things at a baby shower":["diaper cake", "the onesie", "guess the belly", "blue or pink", "tiny socks", "cupcakes", "the registry", "the mother-in-law", "gender reveal", "melted candy in a diaper"],
+  "Things at a retirement party":["the gold watch", "sheet cake", "the RV", "golf clubs", "the speech", "the card everyone signed", "Florida", "the pension", "who are you again", "the replacement"],
+  "Things at a bar mitzvah":["the hora", "the chair", "the Torah", "the DJ", "yarmulke", "today I am a man", "gelt", "a checkbook", "brisket", "Coke and Pepsi"],
+  "Things at a bachelor party":["Vegas", "strippers", "the hangover", "the tiger", "shots", "handcuffs", "the groom's eyebrows", "the best man", "what happens here", "a steakhouse"],
+  "Things at a quinceañera":["the tiara", "the big dress", "the waltz", "the court", "mariachi", "tres leches", "the last doll", "the limo", "Dad crying", "fifteen candles"],
+  "Things at a barn dance":["hay bales", "the fiddle", "do-si-do", "swing your partner", "cowboy boots", "moonshine", "overalls", "a cow watching", "gingham", "the caller"],
+  "Things at a rave":["glow sticks", "the bass drop", "fishnets", "pacifier", "a warehouse", "a stranger's water", "lasers", "the DJ", "strangers hugging", "sunrise"],
+  "Ways people flirt":["the wink", "the hair flip", "twirling a straw", "you up?", "the eyebrow", "laugh at his joke", "touch his arm", "send a drink", "the sonnet", "like an old photo"],
+  "Ways people avoid conversation":["headphones", "fake phone call", "cross the street", "the bathroom", "pretend to sleep", "look at my watch", "I've got an early morning", "pet the dog", "pretend to read", "hide in the pantry"],
+  "Ways people show off":["the Lamborghini", "the flex", "the Rolex", "humblebrag", "the guitar at the party", "CrossFit", "name-dropping", "the Peloton", "when I was at Harvard", "speaking French to the waiter"],
+  "Ways people fake being busy":["carry a clipboard", "walk fast", "typing loudly", "sigh", "block the calendar", "stare at a spreadsheet", "George Costanza", "mouse jiggler", "on a call", "so swamped"],
+  "Ways people lie":["the résumé", "fingers crossed", "I'm five minutes away", "Pinocchio", "under oath", "the dating profile", "I've read the terms", "I'm fine", "look you in the eye", "the fish was this big"],
+  "Things overheard on a bus":["next stop", "back door", "I'm on the bus", "that's not my baby", "speakerphone", "is this seat taken", "you missed your stop", "exact change", "I know a shortcut", "let me tell you about Jesus"],
+  "Things overheard in a bathroom":["is there any paper", "occupied", "a phone call", "someone's crying", "the hand dryer", "I love your shoes", "don't come in", "courtesy flush", "one more minute", "a deal being made"],
+  "Things overheard at brunch":["bottomless mimosas", "avocado toast", "he texted me", "I can't even", "so hungover", "she did not", "eggs Benedict", "split the check", "we're on a break", "Bloody Mary"],
+  "Things overheard at Costco":["we don't need a kayak", "free samples", "the $1.50 hot dog", "where'd you park", "forty-eight eggs", "Kirkland", "grab a flatbed", "show your receipt", "rotisserie chicken", "a coffin, on sale"],
+  "Things overheard at a wedding":["I give it a year", "is it an open bar", "she's wearing white", "that's his ex", "when are you two next", "who invited him", "free food", "the dress cost how much", "he's crying", "I object"],
+  "Bad advice from your uncle":["crypto", "never pay a parking ticket", "rub some dirt on it", "I know a guy", "the IRS can't touch you", "put it all on black", "you don't need a permit", "drink a raw egg", "buy a boat", "marry rich"],
+  "Bad advice from a stranger":["get in the van", "eat it", "jump", "I'm a doctor, sort of", "quit your job", "it's not poisonous", "follow me", "trust the raccoon", "don't look behind you", "hold this for me"],
+  "Bad advice from a self-help book":["manifest it", "wake at 4 a.m.", "cut off your friends", "say yes to everything", "cold plunge", "write to your wallet", "be a wolf", "does it spark joy", "fail harder", "chapter seven: yell"],
+  "Bad advice from a coworker":["reply all", "microwave the fish", "tell the boss how you feel", "date the intern", "expense it", "call in sick", "HR is your friend", "nobody checks", "take his stapler", "skip the meeting"],
+  "Bad advice from the internet":["it's cancer", "leave him", "essential oils", "the Tide Pod", "put it in rice", "invest now", "one weird trick", "don't tell your doctor", "drink more water", "delete System32"],
+  "Types of bosses":["the micromanager", "the cool boss", "Michael Scott", "the ghost", "the screamer", "Miranda Priestly", "the owner's son", "Mr. Burns", "we're a family here", "Bruce Springsteen"],
+  "Types of coworkers":["the loud chewer", "the gossip", "the over-sharer", "Dwight", "the suck-up", "the lunch thief", "the one who's always sick", "the fitness guy", "the one selling candles", "reply-all Karen"],
+  "Types of teachers":["the substitute", "the coach who teaches history", "Ms. Frizzle", "Robin Williams on a desk", "the hippie art teacher", "the one who's asleep", "Mr. Feeny", "the strict one", "Walter White", "the crush"],
+  "Types of neighbors":["the leaf blower guy", "Ned Flanders", "the drummer", "the nosy one", "Mr. Rogers", "the nudist", "the borrower", "Boo Radley", "the barking dog", "Wilson"],
+  "Types of roommates":["the dish leaver", "the ghost", "the one with a snake", "Craigslist", "Joey and Chandler", "the guitar player", "the boyfriend who lives there", "the food labeler", "never pays rent", "Bert and Ernie"],
+  "Types of exes":["the one who got away", "the stalker", "Taylor's", "the \"u up\" one", "still friends", "the one with your hoodie", "Kanye", "the one who got hot", "the one at the grocery store", "the mistake"],
+  "Types of first dates":["coffee", "Applebee's", "mini golf", "the escape room", "the one who brings his mom", "the interview", "dinner and a movie", "forgot my wallet", "the hike", "the emergency phone call"],
+  "Types of parents":["the helicopter", "the tiger mom", "the stage mom", "the cool mom", "the soccer dad", "the dad joker", "the Kardashian", "the one who's not mad, just disappointed", "Homer", "the one who left for milk"],
+  "Types of siblings":["the golden child", "the baby", "Jan Brady", "the evil twin", "the tattletale", "Cain", "the one in prison", "the one who's a doctor", "the forgotten middle", "Regan and Goneril"],
+  "Types of grandparents":["the pincher", "the feeder", "the war story", "the one who can't hear", "the one with candy", "the one on Facebook", "the Florida ones", "Betty White", "asleep in the chair", "Grandpa Joe"],
+  "Villain professions":["dentist", "oil baron", "evil scientist", "landlord", "corrupt mayor", "ventriloquist", "the CEO", "sea witch", "telemarketer", "the HOA president"],
+  "Sidekick professions":["squire", "butler", "donkey", "hacker", "tavern keeper", "lab assistant", "Uber driver", "talking candlestick", "intern", "the guy in the chair"],
+  "Chosen one origin stories":["the orphan", "the scar", "the farm", "the sword in the stone", "the birthmark", "radioactive spider", "the prophecy", "raised by wolves", "the red pill", "a basket in the river"],
+  "Prophecies":["none of woman born", "beware the Ides", "the seventh son", "when the moon turns red", "the woods will move", "Nostradamus", "the oracle", "you'll kill your father", "the Mayans", "the Magic 8 Ball"],
+  "Curses that backfired":["Midas", "the frog who liked it", "sleeping for a hundred years", "the Cubs' goat", "the monkey's paw", "turned him handsome", "immortality", "the talking pig", "the wrong twin", "now they're both cursed"],
+  "Reasons people cry at movies":["the first ten minutes of Up", "Mufasa", "the dog dies", "Old Yeller", "Jack lets go", "Wilson floats away", "Bambi's mom", "the ticket price", "E.T. goes home", "Toy Story 3"],
+  "Reasons people quit their job":["the boss", "won the lottery", "the guy who microwaves fish", "to find myself", "the commute", "start a podcast", "no raise", "the pizza party", "Bali", "the printer"],
+  "Reasons people move to a new city":["a job", "a girl", "to be an actor", "the rent", "witness protection", "the weather", "a fresh start", "the tacos", "the ex", "Portland"],
+  "Reasons people get divorced":["the affair", "the snoring", "the mother-in-law", "money", "the dishwasher", "the secretary", "irreconcilable differences", "IKEA", "the golf", "Anne Boleyn"],
+  "Reasons people join a cult":["free food", "the leader's eyes", "matching robes", "nobody else called", "the compound", "the Kool-Aid", "the comet", "great abs", "belonging", "it was CrossFit"],
+  "Things you say when you're stalling":["um", "that's a great question", "so, funny story", "where do I begin", "let me check", "as it were", "how's your mother", "define late", "could you repeat that", "well, well, well"],
+  "Things you say when you're lying":["honestly", "I swear on my mother", "I never got your text", "I love it", "I'm five minutes away", "it was like that when I got here", "I only had two", "what lipstick", "trust me", "I've seen that movie"],
+  "Things you say when you're impressed":["holy cow", "get out", "shut up", "bravo", "no way", "chef's kiss", "hats off", "hot damn", "look at you", "I'm not worthy"],
+  "Things you say when you're offended":["excuse me", "well, I never", "how dare you", "do you know who I am", "I beg your pardon", "wow, okay", "the audacity", "I'm not mad", "let me speak to a manager", "dost thou bite thy thumb"],
+  "Things you say when you're proud":["that's my boy", "I made that", "look, Ma", "nailed it", "chip off the old block", "they said I couldn't", "put it on the fridge", "I'm not crying", "mic drop", "my honor student"],
+  "Compliments that are actually insults":["you look tired", "bless your heart", "you're so brave", "I could never wear that", "you clean up nice", "for your age", "you're so articulate", "what a big personality", "you've lost weight, finally", "interesting haircut"],
+  "Insults that are actually compliments":["you make me sick", "you're too much", "I hate how good that was", "show-off", "you son of a gun", "you dog", "stop being so hot", "teacher's pet", "you're a freak", "you magnificent bastard"],
+  "Threats that aren't scary":["I'll tell your mother", "I'm counting to three", "I'll write a review", "you'll be hearing from my cousin", "I'll unfollow you", "don't make me turn this car around", "I know karate, kind of", "a strongly worded letter", "I'll be very sad", "you'll rue the day"],
+  "Apologies that make it worse":["I'm sorry you feel that way", "if I offended anyone", "mistakes were made", "but you started it", "I was drunk", "the Notes app", "you're so sensitive", "your sister forgave me", "my publicist says", "I'm sorry you found out"],
+  "Excuses that sound rehearsed":["the dog ate it", "my grandmother died, again", "I was holding it for a friend", "family emergency", "I was hacked", "traffic was insane", "it fell off a truck", "food poisoning", "I slipped in the shower", "the check's in the mail"],
+  "Things a magician says":["for my next trick", "pick a card", "behold", "presto", "from behind your ear", "have we met before, sir", "the box is empty", "ladies and gentlemen", "a gasp", "the doves"],
+  "Things a hypnotist says":["you're getting sleepy", "watch the watch", "when I snap my fingers", "deeper", "you're a chicken", "you'll remember nothing", "your eyelids are heavy", "cluck", "relax", "back in the room"],
+  "Things a psychic says":["I'm seeing a J", "someone close to you", "a tall, dark stranger", "the spirits", "cross my palm", "the crystal ball", "he's at peace", "that'll be forty dollars", "beware", "I knew you'd say that"],
+  "Things a life coach says":["unlock your potential", "what's your why", "let's reframe that", "you're enough", "journal it", "your best self", "limiting beliefs", "the vision board", "accountability", "I accept Venmo"],
+  "Things a bartender says":["what'll it be", "last call", "the usual", "you've had enough", "rough day", "start a tab", "can I see some ID", "on the house", "closing out", "you don't have to go home"],
+  "Things a real estate agent says":["picture it empty", "good bones", "it's cozy", "they're motivated", "up-and-coming", "you could knock down this wall", "great schools", "ignore the smell", "nobody died here", "we have another offer"],
+  "Things a car salesman says":["what's it gonna take", "put you in this car today", "let me talk to my manager", "zero down", "undercoating", "she's a beauty", "take it for a spin", "trade-in", "blowout sale", "the inflatable tube man"],
+  "Things a doctor says":["turn your head and cough", "how long has it been like that", "this may be cold", "take two and call me", "any allergies", "let's run some tests", "you should sit down", "say ah", "in my professional opinion", "huh"],
+  "Things a dentist says":["open wide", "have you been flossing", "rinse and spit", "a little pinch", "you'll feel some pressure", "a cavity", "wear your retainer", "you'll need a crown", "any plans this weekend", "you can keep the toothbrush"],
+  "Things a mechanic says":["well, there's your problem", "it's gonna cost ya", "your brakes are shot", "when'd you last change the oil", "I've never seen that before", "it'll be Thursday", "who worked on this last", "the head gasket", "I gotta order the part", "blinker fluid"],
+  "Reality show confessional lines":["I'm not here to make friends", "here for the right reasons", "she's fake", "I'm just being real", "I could see myself with him", "the claws came out", "throw me under the bus", "I didn't sign up for this", "connection", "hand me the wine"],
+  "Podcast intro clichés":["what's up, guys", "welcome back", "smash that button", "brought to you by Squarespace", "like and subscribe", "today's guest needs no introduction", "a mattress in a box", "my co-host", "before we dive in", "five stars"],
+  "Talk show host openers":["we've got a great show tonight", "Johnny Carson", "did you see this in the news", "give it up for the band", "my first guest", "the desk", "is this thing on", "folks", "Jay Leno", "stick around"],
+  "Award speech clichés":["I didn't prepare anything", "I'd like to thank the Academy", "my agent", "they're playing me off", "this belongs to my fellow nominees", "you like me", "go to bed, kids", "Kanye", "God", "I'm the king of the world"],
+  "Ted Talk phrases":["imagine a world", "what if I told you", "the clicker", "let that sink in", "I failed", "a simple idea", "studies show", "a photo of my grandmother", "that boy was me", "the red circle"],
+  "Reasons a plan falls apart":["the getaway driver", "we forgot the key", "he talked", "it rained", "the dog", "a double cross", "nobody read the email", "Friar Laurence's letter", "Steve", "the wrong Tuesday"],
+  "Reasons a party gets weird":["the ex shows up", "the karaoke", "somebody's crying", "the clown", "the cops", "the hot tub", "the banquet ghost", "tequila", "the parents come home", "charades"],
+  "Reasons a date gets awkward":["he brought his mom", "the check", "spinach in the teeth", "calls you the wrong name", "the ex is the waiter", "politics", "already said I love you", "a magic trick", "pictures of his cat", "the silence"],
+  "Reasons a meeting goes long":["one quick thing", "you're on mute", "Kevin", "can everyone see my screen", "circle back", "any questions", "the icebreaker", "let's go around the room", "the slides", "to piggyback on that"],
+  "Reasons a road trip goes wrong":["flat tire", "wrong turn", "gas station sushi", "are we there yet", "the bladder", "the shortcut", "left Kevin", "out of gas", "Clark Griswold", "the hitchhiker"],
+  "Things in a time capsule":["Tamagotchi", "newspaper", "Beanie Baby", "a letter to myself", "mixtape", "Pogs", "a Polaroid", "a Twinkie", "Furby", "iPod"],
+  "Things in an attic":["dust", "Christmas ornaments", "the wedding dress", "a trunk", "old letters", "a portrait of Dorian Gray", "bats", "Grandpa's uniform", "a ghost", "the rocking horse"],
+  "Things in a basement":["the furnace", "a treadmill", "the ping-pong table", "spiders", "canned goods", "Dad's bar", "washer and dryer", "a chest freezer", "a son, thirty-four", "It"],
+  "Things in a shed":["the lawn mower", "rake", "wasps", "fertilizer", "a shovel", "hose", "half a bag of concrete", "garden gnome", "rust", "the body"],
+  "Things in a storage unit":["the ex's couch", "the drum kit", "boxes marked MISC", "a jet ski", "Storage Wars", "a padlock", "Christmas decorations", "a mattress", "unpaid rent", "Walter White's cash"],
+  "Old family recipes":["Nana's meatballs", "green bean casserole", "the secret ingredient", "Jell-O salad", "a pinch of this", "deviled eggs", "fruitcake", "stained index card", "it's just the back of the box", "love"],
+  "Old wives' tales":["feed a cold", "don't swallow gum", "hair on your palms", "an apple a day", "wet hair, catch a cold", "wait an hour to swim", "crossed eyes will stick", "carrots for your eyes", "the itchy palm", "red sky at night"],
+  "Old superstitions":["the evil eye", "whistling at sea", "garlic", "a horseshoe", "salt over the shoulder", "coins on the eyes", "a raven", "the thirteenth guest", "opening an umbrella", "step on a crack"],
+  "Old inventions":["the wheel", "the plow", "the abacus", "gunpowder", "the butter churn", "the guillotine", "the telegraph", "the cotton gin", "the printing press", "the chamber pot"],
+  "Old customs":["the dowry", "the duel", "leeches", "powdered wigs", "curtsy", "arranged marriage", "calling cards", "bloodletting", "the chaperone", "sending thirteen-year-olds to sea"],
+  "Sports you invented as a kid":["the floor is lava", "wall ball", "couch diving", "stair sledding", "sock hockey", "broom jousting", "trash can basketball", "roof ball", "the rules change", "I win"],
+  "Games you played at recess":["kickball", "tag", "four square", "tetherball", "dodgeball", "Red Rover", "marbles", "Pogs", "wall ball", "picked last"],
+  "Songs you sang in the car":["the Oldies station", "Bohemian Rhapsody", "Baby Beluga", "ninety-nine bottles", "Wannabe", "The Wheels on the Bus", "Mom's Celine Dion", "Dad's Eagles tape", "Raffi", "Hakuna Matata"],
+  "Cartoons you watched Saturday morning":["Looney Tunes", "Scooby-Doo", "Ninja Turtles", "Smurfs", "Transformers", "He-Man", "Garfield", "X-Men", "Thundercats", "the Jetsons"],
+  "Snacks from your childhood":["Gushers", "Dunkaroos", "Fruit Roll-Ups", "Lunchables", "Capri Sun", "ants on a log", "Bagel Bites", "Handi-Snacks", "Pop-Tarts", "Ecto Cooler"],
+  "Things that used to be common":["phone booths", "the milkman", "smallpox", "Blockbuster", "fax machines", "encyclopedias", "cursive", "typewriters", "paper maps", "horses"],
+  "Things that used to be legal":["cocaine in the Coke", "dueling", "no seat belts", "smoking on planes", "lawn darts", "asbestos", "child labor", "absinthe", "lead paint", "quaaludes"],
+  "Things that used to be free":["checked bags", "air for your tires", "the news", "water", "Napster", "the toy in the cereal", "TV", "the mint on your pillow", "parking", "Netflix on your ex's password"],
+  "Things that used to be popular":["Pogs", "Macarena", "fidget spinners", "MySpace", "Crocs, twice", "bell-bottoms", "Tamagotchi", "swing dancing", "Hammer pants", "the Rachel"],
+  "Things that used to be scary":["quicksand", "the dark", "Y2K", "the Bermuda Triangle", "the principal", "killer bees", "the basement", "the toilet flush", "dragons", "the edge of the map"],
+  "Warning signs on packaging":["choking hazard", "contents may be hot", "do not eat", "keep out of reach", "may contain nuts", "not a toy", "flammable", "side effects may include", "for external use only", "do not iron while wearing"],
+  "Symbols you don't understand":["the laundry tag", "the check engine light", "hieroglyphs", "semicolon", "the ampersand", "the artist formerly known as Prince", "the biohazard", "crop circles", "the Illuminati eye", "Wingdings"],
+  "Emojis that need a reboot":["the eggplant", "the peach", "praying hands", "crying laughing", "the poop", "salsa dancer", "the skull", "the floppy disk", "the wink", "the thumbs-up"],
+  "Text abbreviations":["LOL", "BRB", "OMG", "TTYL", "K", "IDK", "ROFL", "SMH", "WYD", "BTW"],
+  "Internet acronyms":["TL;DR", "FOMO", "NSFW", "YOLO", "AMA", "ICYMI", "GOAT", "AITA", "IRL", "WTF"],
+  "Things you regret saying":["I love you", "when are you due", "you too, to the waiter", "yes, dear", "how hard can it be", "is that your mom", "I'm fine", "hold my beer", "I do", "Macbeth, in the theater"],
+  "Things you regret buying":["a boat", "the timeshare", "the Peloton", "skinny jeans", "crypto", "gas station sushi", "a drum set for a child", "an air mattress", "extended warranty", "the horse"],
+  "Things you regret texting":["u up", "the boss by mistake", "the ex", "the screenshot, to the person", "a typo", "drunk", "the group chat", "new phone, who dis", "the eggplant", "K"],
+  "Things you regret eating":["gas station sushi", "the ghost pepper", "Taco Bell at 2 a.m.", "the whole cake", "expired milk", "mayo in the sun", "White Castle", "the mystery meat", "the edible", "my own children"],
+  "Things you regret agreeing to":["the marathon", "the group costume", "helping them move", "the bridesmaid thing", "a timeshare tour", "the PTA", "the improv show", "camping", "being his emergency contact", "a pound of flesh"]
+};
+
 
 var VOCAB = [
   {w:"teach", d:"to instruct or impart — Shakespeare leans on it for emotional pleading.", e:"Teach me to love thee."},
@@ -1591,7 +2014,51 @@ var PROLOGUE = [
   {s:"The Long Way Round", v:["the shortcut","the lane","the hour","the avoiding","the scenery","the arrival","the reason","the map","the wandering","the late"], c:["long way round \u2192 avoiding the direct path","round \u2192 the detour"]},
   {s:"A Debt of Silence", v:["the secret","the keeping","the owing","the price","the favour","the knowing","the years","the collecting","the tongue","the release"], c:["debt \u2192 what's owed","silence \u2192 the not-telling"]},
   {s:"The Last Honest Hour", v:["the clock","the drink","the confession","the midnight","the turning","the candour","the room","the before","the admission","the after"], c:["last honest hour \u2192 the final truth-telling","honest \u2192 before the lying starts"]},
-  {s:"What the Candle Saw", v:["the wick","the wax","the guttering","the corner","the shadow","the draught","the night","the burning down","the snuffing","the witness"], c:["candle \u2192 the light in the room","saw \u2192 it witnessed"]}
+  {s:"What the Candle Saw", v:["the wick","the wax","the guttering","the corner","the shadow","the draught","the night","the burning down","the snuffing","the witness"], c:["candle \u2192 the light in the room","saw \u2192 it witnessed"]},
+  {s:"You Killed My Father, Prepare to Die", v:["Inigo Montoya", "Andre the Giant", "Darth Vader", "Hamlet", "Simba", "Batman's parents", "Liam Neeson", "Kill Bill", "Maury Povich", "Ancestry.com"], c:["killed → revenge", "father → family", "prepare → warning"]},
+  {s:"The Red Heads, or I Know Kung Fu", v:["Ed Sheeran", "Conan O'Brien", "Ron Weasley", "Lucille Ball", "Wendy's", "Keanu Reeves", "Bruce Lee", "Jackie Chan", "Mr. Miyagi", "SPF 100"], c:["red heads → hair", "kung fu → fight", "or → two names"]},
+  {s:"Fish Sticks", v:["Gorton's Fisherman", "Captain Ahab", "Nemo", "Red Lobster", "Long John Silver's", "Mrs. Paul's", "Jaws", "Tartar sauce", "SpongeBob", "the school cafeteria"], c:["fish → sea", "sticks → frozen food"]},
+  {s:"Two Gentlemen of Venus", v:["Serena Williams", "Mars and Snickers", "the Gillette razor", "Elon Musk", "Matt Damon", "Botticelli", "Bananarama", "Neil deGrasse Tyson", "Cupid", "E.T."], c:["gentlemen → manners", "Venus → planet", "Venus → love"]},
+  {s:"Afternoon Delight in IKEA", v:["the Allen wrench", "the Swedish meatballs", "the BILLY bookcase", "Anchorman", "ABBA", "the Craigslist ad", "the missing screw", "the MALM bed", "Wayfair", "the lingonberry jam"], c:["afternoon delight → sex", "IKEA → furniture", "IKEA → instructions"]},
+  {s:"Rob the Raccoon King and His Downfall", v:["Rocket Raccoon", "Rob Lowe", "Oscar the Grouch", "Waste Management", "the Hamburglar", "Pest control", "Davy Crockett", "Napoleon", "Humpty Dumpty", "Hefty bags"], c:["raccoon → trash", "raccoon → bandit", "downfall → fall"]},
+  {s:"Taming of the Dad Jokes", v:["Bob Saget", "New Balance", "Home Depot", "Father's Day", "Homer Simpson", "the thermostat", "Laffy Taffy", "Danny Tanner", "Hungry, I'm Dad", "Costco"], c:["dad → father", "jokes → groans", "taming → control"]},
+  {s:"All the Things She Said", v:["Siri", "t.A.T.u.", "the group chat", "Oprah", "the voicemail", "Alexa", "Taylor Swift", "the screenshots", "That's what she said", "Gossip Girl"], c:["things she said → gossip", "she → who is she", "all → list"]},
+  {s:"Doth Mother Know You Weareth Her Drapes", v:["Tony Stark", "Scarlett O'Hara", "the von Trapp kids", "Carol Burnett", "Project Runway", "Bed Bath & Beyond", "Joann Fabrics", "Mommie Dearest", "Norman Bates", "Goodwill"], c:["drapes → curtains", "mother → permission", "weareth → fashion"]},
+  {s:"Horse Feathers", v:["the Marx Brothers", "Pegasus", "Mister Ed", "Seabiscuit", "Big Bird", "My Little Pony", "the Kentucky Derby", "Red Bull", "BoJack", "Secretariat"], c:["horse → ride", "feathers → bird", "horsefeathers → nonsense"]},
+  {s:"Divorce Rocks", v:["Henry the Eighth", "Kramer vs. Kramer", "Mrs. Doubtfire", "Jeff Bezos", "Dwayne Johnson", "Kay Jewelers", "Judge Judy", "two Christmases", "Elizabeth Taylor", "Ross Geller"], c:["divorce → split", "rocks → rings", "rocks → celebrate"]},
+  {s:"What's in the Box", v:["Brad Pitt", "Kevin Spacey", "Pandora", "FedEx", "Schrödinger's cat", "Amazon Prime", "Deal or No Deal", "Justin Timberlake", "Monty Hall", "the Ark of the Covenant"], c:["box → package", "what's in → mystery"]},
+  {s:"Dutch and the Ghost of the Crispy Chicken", v:["Colonel Sanders", "Popeye", "Chick-fil-A", "Slimer", "Van Gogh", "Casper", "Patrick Swayze", "Bill Murray", "Foghorn Leghorn", "Ozempic"], c:["ghost → haunting", "crispy chicken → fast food", "Dutch → tulips"]},
+  {s:"The King's Worst Birthday", v:["Chuck E. Cheese", "Burger King", "Elvis", "Hallmark", "Sixteen Candles", "Carvel", "the piñata", "Marie Antoinette", "Party City", "King Charles"], c:["birthday → cake", "worst → goes wrong", "king → crown"]},
+  {s:"How Fickle Is My Pickle", v:["Vlasic", "Claussen", "Pickle Rick", "Snooki", "Katz's Deli", "pickleball", "Peter Piper", "Chick-fil-A", "the Big Mac", "Larry the Cucumber"], c:["fickle → changes its mind", "pickle → brine", "pickle → innuendo"]},
+  {s:"Ham Sandwich", v:["Porky Pig", "Jimmy John's", "Jon Hamm", "Subway", "Oscar Mayer", "Miss Piggy", "Jared", "Arby's", "Grey Poupon", "Green Eggs and Ham"], c:["ham → pig", "ham → bad actor", "sandwich → caught between"]},
+  {s:"Julius Squeezer", v:["Brutus", "Minute Maid", "Tropicana", "Little Caesars", "Orange Julius", "Charmin", "Cleopatra", "Capri Sun", "the Ides of March", "the Heimlich"], c:["Julius → Caesar", "squeezer → juice", "squeezer → hug"]},
+  {s:"A Scarecrow", v:["Dorothy", "Ray Bolger", "the Tin Man", "Old MacDonald", "Children of the Corn", "Cillian Murphy", "Batman", "John Deere", "Alfred Hitchcock", "Spirit Halloween"], c:["scarecrow → straw", "crow → bird", "scare → fear"]},
+  {s:"The Barber's Hat", v:["Sweeney Todd", "Supercuts", "Great Clips", "Barbasol", "Rogaine", "Floyd", "Figaro", "Abe Lincoln", "Queen Latifah", "Vidal Sassoon"], c:["barber → hair", "hat → hiding something"]},
+  {s:"Twins in Love", v:["the Olsens", "the Winklevoss twins", "Danny DeVito", "Schwarzenegger", "The Parent Trap", "the Property Brothers", "Viola and Sebastian", "Doublemint", "Minnesota", "Luke and Leia"], c:["twins → mistaken identity", "love → double date"]},
+  {s:"Funky Monkey", v:["Curious George", "King Kong", "James Brown", "Harambe", "Jane Goodall", "George Clinton", "Donkey Kong", "Bruno Mars", "Rafiki", "Ben & Jerry's"], c:["funky → dance", "funky → smell", "monkey → jungle"]},
+  {s:"Cat Food for Breakfast", v:["Fancy Feast", "Garfield", "Meow Mix", "Morris", "Grumpy Cat", "IHOP", "Tony the Tiger", "Purina", "Andrew Lloyd Webber", "Denny's"], c:["cat food → tin", "breakfast → morning", "cat food → wrong meal"]},
+  {s:"The Taming of the Bro", v:["Joe Rogan", "Axe body spray", "Barstool", "White Claw", "Matthew McConaughey", "Chad", "Crossfit", "Planet Fitness", "Bud Light", "Patagonia"], c:["bro → frat", "taming → training", "bro → brotherhood"]},
+  {s:"Overprotective Parents", v:["Marlin and Nemo", "Life360", "Purell", "Capulet", "Bubble Wrap", "Rapunzel", "WebMD", "Baby Björn", "the helicopter", "the Berenstain Bears"], c:["overprotective → bubble wrap", "parents → rules"]},
+  {s:"All Is True", v:["Wikipedia", "Snopes", "George Washington", "Fox News", "Pinocchio", "Wonder Woman's lasso", "Maury Povich", "Jim Carrey", "Abe Lincoln", "the polygraph"], c:["true → honesty", "all → even the lies"]},
+  {s:"Wednesday at the Waffle House", v:["Addams", "Eggo", "Aunt Jemima", "Leslie Knope", "Mrs. Butterworth", "the hash browns", "FEMA", "IHOP", "the hump day camel", "Kid Rock"], c:["Wednesday → midweek", "waffle → can't decide", "Waffle House → late night"]},
+  {s:"Richard the 99th", v:["Jay-Z", "Wayne Gretzky", "Richard Nixon", "Richard Simmons", "the 99 Cent Store", "Luftballons", "Little Richard", "Brooklyn Nine-Nine", "Wendy's 99 cent menu", "Jake from State Farm"], c:["99th → long line of kings", "Richard → villain", "99 → almost"]},
+  {s:"Henry 3000", v:["André 3000", "Outkast", "Cyberdyne", "RoboCop", "Henry Ford", "Roomba", "Hoover", "Wall-E", "the Jetsons", "I love you 3000"], c:["3000 → future", "3000 → machine", "Henry → king"]},
+  {s:"Red Stockings", v:["Santa Claus", "Fenway Park", "David Ortiz", "Pippi Longstocking", "Ronald McDonald", "Moulin Rouge", "Spanx", "Babe Ruth", "Dorothy", "Victoria's Secret"], c:["stockings → legs", "stockings → Christmas", "red → baseball"]},
+  {s:"Dante's Disco Inferno", v:["John Travolta", "the Bee Gees", "Studio 54", "Virgil", "Satan", "Donna Summer", "Gordon Ramsay", "Tom Hanks", "Burn baby burn", "KC and the Sunshine Band"], c:["Dante → hell", "disco → dance", "inferno → fire"]},
+  {s:"Lemon Pound Cake", v:["Starbucks", "Sara Lee", "Liz Lemon", "Beyoncé", "Paul Hollywood", "Entenmann's", "Duncan Hines", "Weight Watchers", "Afroman", "Jack Lemmon"], c:["lemon → sour", "pound → weight", "cake → sweet"]},
+  {s:"The Real Slim Caesar", v:["Eminem", "Dr. Dre", "Little Caesars", "SlimFast", "Brutus", "8 Mile", "Mom's spaghetti", "Ozempic", "Detroit", "Stan"], c:["real → impostor", "slim → diet", "Caesar → emperor"]},
+  {s:"I Double Dog Dare You", v:["A Christmas Story", "the flagpole", "Snoop Dogg", "Fear Factor", "Jackass", "the Tide Pod", "Scooby-Doo", "Clifford", "Westminster", "Johnny Knoxville"], c:["double → twice", "dog → loyal", "dare → bad idea"]},
+  {s:"Are These Your Boots?", v:["Timberland", "Nancy Sinatra", "Puss", "Dora's Boots", "UGG", "Doc Martens", "Cinderella", "Billy Ray Cyrus", "Kinky Boots", "the walk of shame"], c:["boots → walking", "yours? → left behind", "boots → whose are they"]},
+  {s:"Midsummer Insomnia", v:["Ambien", "Sleepless in Seattle", "the MyPillow guy", "Puck", "Bottom", "Red Bull", "Al Pacino", "Tylenol PM", "the Calm app", "Jimmy Fallon"], c:["midsummer → fairies", "insomnia → awake", "insomnia → no dream"]},
+  {s:"Canoodling for Yvette", v:["Pepé Le Pew", "Marvin Gaye", "TMZ", "Barry White", "Emily in Paris", "Fabio", "Bridgerton", "Clue", "French Montana", "Netflix and chill"], c:["canoodling → cuddling", "Yvette → French", "for → doing her a favor"]},
+  {s:"Ten Lovers", v:["the Bachelorette", "Tinder", "Heath Ledger", "Bo Derek", "Henry the Eighth", "Casanova", "Drake", "Nick Cannon", "Love Island", "Hugh Hefner"], c:["ten → count them", "lovers → jealousy", "ten → scheduling"]},
+  {s:"Monarchy Shutdown", v:["Harry and Meghan", "the Crown", "Marie Antoinette", "Congress", "the TSA", "Prince Andrew", "King George", "Oprah", "Burger King", "Olivia Colman"], c:["monarchy → crown", "shutdown → closed", "shutdown → government"]},
+  {s:"Two Truths and a Libel", v:["Johnny Depp", "Amber Heard", "Pinocchio", "the National Enquirer", "Judge Judy", "the camp counselor", "Gawker", "Hulk Hogan", "Saul Goodman", "Snopes"], c:["truths and a lie → party game", "libel → lawsuit", "two → which one"]},
+  {s:"Now Is the Winter of Our Disco Tent", v:["Richard the Third", "REI", "John Travolta", "Coleman", "Elsa", "the Bee Gees", "Jon Snow", "Burning Man", "Bear Grylls", "Donna Summer"], c:["winter → cold", "disco → dance", "tent → camping"]},
+  {s:"Rocky Hamlet Picture Show", v:["Tim Curry", "Susan Sarandon", "Meat Loaf", "Stallone", "Apollo Creed", "Yorick", "Ophelia", "fishnets", "the Time Warp", "Mick Jagger's lips"], c:["Rocky → boxer", "Hamlet → can't decide", "picture show → movies"]},
+  {s:"Gothello", v:["Hot Topic", "Robert Smith", "Iago", "Tim Burton", "Wednesday Addams", "My Chemical Romance", "Morrissey", "Marilyn Manson", "the handkerchief", "Bauhaus"], c:["goth → black clothes", "Othello → jealousy", "hello → greeting"]},
+  {s:"Justin Bieber", v:["Usher", "Selena Gomez", "Hailey", "Canada", "the monkey in Germany", "Scooter Braun", "Calvin Klein", "Baby, baby, baby", "Ludacris", "the haircut"], c:["Justin → pop star", "Baby → infant", "Bieber → fever"]},
+  {s:"Munchos versus Funyuns", v:["Frito-Lay", "Pringles", "Chester Cheetah", "Cheech and Chong", "7-Eleven", "the Montagues", "Ali and Frazier", "Doritos", "Rocky", "the gas station"], c:["versus → feud", "Munchos → potato", "Funyuns → onion breath"]}
 ];
 
 var PLOTS = [
@@ -2384,6 +2851,132 @@ var WORLD = [
 ];
 
 /* ---- state ---- */
+/* group, name, description, examples, what to practice on: obj | who | two */
+var DEVICES = [
+  {g:"Wordplay", s:"Double meaning", t:"obj", d:"One word that means two things at once. Set up the first meaning, let the second one land.",
+   ex:["Ask for me tomorrow, and you shall find me a grave man. (Romeo and Juliet)","The baker loved me, for he said I was well bred.","I gave the candle my whole heart, and it made light of it."]},
+  {g:"Wordplay", s:"Same word twice", t:"obj", d:"Say the word, then say it again meaning something else. The repeat is the joke.",
+   ex:["Put out the light, and then put out the light. (Othello)","I'll bear the bear that bore my brother off.","He could not stand the stand on which he stood."]},
+  {g:"Wordplay", s:"One verb, two objects", t:"obj", d:"One verb does two jobs: a real object, then a feeling. Real first, feeling second.",
+   ex:["She stole my horse and my heart.","He lost his hat, his way, and then his mind.","I held my tongue, my temper and her purse."]},
+  {g:"Wordplay", s:"Sound-alike swap", t:"obj", d:"Take a phrase everyone knows and swap in a word that sounds nearly the same.",
+   ex:["To brie, or not to brie.","Once more unto the beach, dear friends.","The course of true loaf never did run smooth."]},
+  {g:"Wordplay", s:"Innuendo", t:"obj", d:"Talk only about the object: what it does, how it's handled. Never say the dirty word. Mean it innocently and let them finish it.",
+   ex:["My lord, thy pickle hath a mighty snap.","She rolled the dough until it rose for her.","He's slow to start, but once he's lit, he burns till dawn."]},
+  {g:"Wordplay", s:"Noun as a verb", t:"obj", d:"Use a thing as an action. Instant Shakespeare, and it saves you syllables.",
+   ex:["Grace me no grace, nor uncle me no uncle. (Richard II)","He Judased me, then supped upon my bread.","Don't Monday me, sir. It is Saturday."]},
+  {g:"Wordplay", s:"The swerve", t:"who", d:"Start a sentence they can finish, then finish it differently. Keep the twist for the last word.",
+   ex:["I'd give my life for you. Or yours for me.","He is a man of few words, all of them wrong.","I loved her from the moment she was rich."]},
+
+  {g:"Comparison", s:"Flat like a table", t:"obj", d:"Pick an object, name one true thing about it, and pin that on a person.",
+   ex:["You're flat, my lord, and like a table, laid by everyone.","He's like a candle: tall, and thick, and soon burnt out.","Thou art a door: unhinged, and full of knocks."]},
+  {g:"Comparison", s:"Become the thing", t:"obj", d:"Drop \"like.\" You ARE the object. Then let its own verb finish the line.",
+   ex:["Juliet is the sun. (Romeo and Juliet)","My heart is a war drum, and she beats it.","My arms are anchors. I will hold thee here."]},
+  {g:"Comparison", s:"Stay in the picture", t:"obj", d:"Make one comparison and don't leave it. Three or four lines, every word from the same world.",
+   ex:["Our love's a ship. I am the leaking hull, thou art the wind, thy mother is the rock.","He is a garden: rank, and overgrown, and every spring some fool lies down in him."]},
+  {g:"Comparison", s:"Borrow a trade", t:"who", d:"Talk about love or war in the words of some job: falconry, baking, plumbing, tax law.",
+   ex:["Hood my unmanned blood. (Romeo and Juliet, from falconry)","I'll knead thee, prove thee, leave thee somewhere warm.","I'll audit all thy kisses, line by line."]},
+  {g:"Comparison", s:"Disguised reference", t:"who", d:"Describe a famous person or story as if it were 1600. Never name it. The laugh is them getting there.",
+   ex:["A maid with frozen hands who let it go.","The mouse in scarlet breeches who owns all.","A boy who lived, though marked upon the brow."]},
+  {g:"Comparison", s:"Make it a person", t:"obj", d:"Give a thing a body, a mood, a job or a grudge.",
+   ex:["Come, civil night, thou sober-suited matron, all in black. (Romeo and Juliet)","The kettle screamed, for it had seen the bill.","The door sighed shut, as tired of us as I."]},
+  {g:"Comparison", s:"Part for the whole", t:"who", d:"Name one piece and mean the whole person or place.",
+   ex:["Friends, Romans, countrymen, lend me your ears. (Julius Caesar)","The crown is drunk again.","Here comes the mustache, with his wife in tow."]},
+  {g:"Comparison", s:"Two-word nickname", t:"obj", d:"Glue two words into a new name for a plain thing.",
+   ex:["The whale-road, for the sea. (Beowulf)","The bone-house, for the body. (Beowulf)","The sorrow-box, for a phone.","The dawn-screamer, for a rooster."]},
+
+  {g:"Opposites", s:"Opposites, balanced", t:"who", d:"Two halves of a line, built the same way, pulling against each other. Lean on the two words that fight.",
+   ex:["Not that I loved Caesar less, but that I loved Rome more. (Julius Caesar)","By day he prays for us, by night he preys.","Too rich to beg and yet too cheap to give."]},
+  {g:"Opposites", s:"Flip it", t:"obj", d:"Say it, then say it backwards: A B, then B A.",
+   ex:["Fair is foul, and foul is fair. (Macbeth)","I'd rather love a fool than fool a love.","He eats to live, but Lord, he lives to eat."]},
+  {g:"Opposites", s:"Two words that can't fit", t:"obj", d:"Put two opposites side by side as one thing. Good for a lover who's losing it.",
+   ex:["O heavy lightness, serious vanity. (Romeo and Juliet)","Thou honest thief. Thou lovely, sweet disease.","A deafening hush. A small catastrophe."]},
+
+  {g:"Repeating", s:"Same opening", t:"who", d:"Start every line with the same words. It buys you thinking time and sounds like a speech.",
+   ex:["This royal throne of kings, this sceptred isle, this earth of majesty. (Richard II)","I saw him smile. I saw him draw the knife. I saw him wipe it clean upon my cat."]},
+  {g:"Repeating", s:"Same ending", t:"obj", d:"Finish every line on the same word. By the third one they're waiting for it.",
+   ex:["If you did know to whom I gave the ring, if you did know for whom I gave the ring. (Merchant of Venice)","I asked for bread. He gave me ham. I wept. He gave me ham."]},
+  {g:"Repeating", s:"The chain", t:"obj", d:"The last word of one line starts the next. It feels like fate, or like panic.",
+   ex:["My conscience hath a thousand several tongues, and every tongue brings in a several tale. (Richard III)","The wine led to a word, the word to blows, the blows to blood, the blood to better wine."]},
+  {g:"Repeating", s:"Same root, new form", t:"obj", d:"Bring the word back in a different shape: love, lover, lovely, unloved.",
+   ex:["Love is not love which alters when it alteration finds. (Sonnet 116)","The killer killed a killing-floor of kin.","I'm fooled by fools, whose folly fools me still."]},
+
+  {g:"Building", s:"Three, and break it", t:"who", d:"Two that match, then a third that doesn't. The third is the laugh.",
+   ex:["He's noble, he's courageous, and he's damp.","She brought me hope, and joy, and three stepsons.","For God, for England, and for half-price wings."]},
+  {g:"Building", s:"The ladder", t:"who", d:"Each thing is bigger than the last. Climb at least three rungs, and go higher than is reasonable.",
+   ex:["I'd cross the street, the sea, the gates of hell, I'd cross my mother.","First he took my seat, then took my house, then took my name, then took my gluten-free bread."]},
+  {g:"Building", s:"Way too big", t:"obj", d:"Blow a small thing up until it's cosmic. Play it completely straight.",
+   ex:["Will all great Neptune's ocean wash this blood clean from my hand? (Macbeth)","This soup hath widowed me. The sun is dead.","I've stubbed my toe. Go, tell the kings of France."]},
+  {g:"Building", s:"Way too small", t:"who", d:"Something huge happened. Describe it like a small bother.",
+   ex:["'Tis not so deep as a well, nor so wide as a church-door; but 'tis enough. (Romeo and Juliet)","The king is somewhat dead.","The war, I'd say, went less than perfectly."]},
+  {g:"Building", s:"Insult stack", t:"who", d:"Pile up two-part insults: a gross adjective hooked to a noun. Three in a row, then the name.",
+   ex:["Thou clay-brained guts, thou knotty-pated fool. (Henry IV, Part 1)","Thou soup-stained, goose-necked, coupon-clipping duke!"]},
+  {g:"Building", s:"Talk to the thing", t:"obj", d:"Turn away from everyone and speak straight to an object, or to someone who isn't there.",
+   ex:["Is this a dagger which I see before me? Come, let me clutch thee. (Macbeth)","O stapler! Thou alone hast held me close.","Sleep, thou coward, come and fight me."]},
+
+  {g:"Sound", s:"Same first sound", t:"obj", d:"Start several words with the same letter. Hard sounds for anger, soft ones for love.",
+   ex:["Full fathom five thy father lies. (The Tempest)","The bastard baker burned my birthday bread.","So soft she sang, the sea sat down to hear."]},
+  {g:"Sound", s:"Rhyme inside the line", t:"two", d:"Rhyme in the middle as well as at the end. The audience hears you working.",
+   ex:["I took the crown, then drowned it in the sea.","The cook forsook the book and burned the roast.","My wife, my life, my knife: I've lost all three."]}
+];
+/* a word and its two meanings */
+var TWOSENSE = [
+  {s:"grave",v:["a tomb","serious"]},{s:"bear",v:["the animal","to put up with"]},{s:"light",v:["not heavy","not dark"]},
+  {s:"match",v:["starts a fire","a perfect pair"]},{s:"bark",v:["a dog's","a tree's"]},{s:"court",v:["the king's","to woo"]},
+  {s:"seal",v:["the animal","close it with wax"]},{s:"note",v:["a letter","a sung pitch"]},{s:"draw",v:["a sword","a picture"]},
+  {s:"bolt",v:["run away","lock the door"]},{s:"pitcher",v:["holds water","throws the ball"]},{s:"sole",v:["of a shoe","the only one"]},
+  {s:"mine",v:["belongs to me","dig for gold"]},{s:"dye / die",v:["color it","drop dead"]},{s:"son / sun",v:["the heir","in the sky"]},
+  {s:"knight / night",v:["in armor","after dark"]},{s:"dear / deer",v:["beloved","in the forest"]},{s:"heir / air",v:["inherits","you breathe it"]},
+  {s:"stake / steak",v:["through the heart","medium rare"]},{s:"rain / reign",v:["wet","rule"]},{s:"pound",v:["money","hit it hard"]},
+  {s:"date",v:["on the calendar","dinner for two"]},{s:"well",v:["full of water","in good health"]},{s:"spell",v:["a witch's","letter by letter"]},
+  {s:"tongue",v:["in the mouth","a language"]},{s:"rose",v:["the flower","stood up"]},{s:"pen",v:["writes","holds pigs"]},
+  {s:"cape",v:["on a hero","on a coast"]},{s:"stable",v:["for horses","steady"]},{s:"organ",v:["in the church","in the body"]},
+  {s:"will",v:["after a death","I shall"]},{s:"mold / mould",v:["on the bread","shapes the clay"]},{s:"trunk",v:["of an elephant","packed for a voyage"]},
+  {s:"scale",v:["on a fish","climb the wall"]},{s:"toast",v:["to the bride","with butter"]},{s:"present",v:["a gift","right now"]}
+];
+var TWOVERBS = ["stole","lost","broke","caught","held","dropped","buried","opened","carried","raised","blew","took","swallowed","kept","hung","drew","burned","spilled","lifted","crossed","saved","beat","pressed","drank","passed","shed","turned","pulled","struck","ran out of"];
+/* trades and their own words */
+var TRADES = [
+  {s:"Falconry",v:["hood","perch","talon","the glove","the lure","circle","strike","untamed"]},
+  {s:"Baking",v:["knead","proof","rise","the oven","crust","glaze","crumb","burnt"]},
+  {s:"Fishing",v:["bait","hook","reel","the net","cast","line","the one that got away","gut"]},
+  {s:"Plumbing",v:["leak","clog","drain","pressure","snake","valve","flush","burst"]},
+  {s:"Accounting",v:["audit","balance","debt","interest","write off","deduct","the ledger","overdue"]},
+  {s:"Blacksmithing",v:["forge","hammer","anvil","temper","bellows","white-hot","bend","quench"]},
+  {s:"Sailing",v:["anchor","rudder","starboard","knot","hull","becalmed","capsize","harbor"]},
+  {s:"Dentistry",v:["drill","fill","crown","root","numb","extract","rinse","floss"]},
+  {s:"Gardening",v:["plant","prune","weed","seed","bloom","manure","rake","wilt"]},
+  {s:"Tailoring",v:["measure","stitch","hem","seam","needle","pattern","unravel","take it in"]},
+  {s:"Butchery",v:["cleaver","carve","cut","bone","hook","tender","rump","trim"]},
+  {s:"Law",v:["object","sustain","evidence","witness","appeal","sentence","oath","settle"]},
+  {s:"Bartending",v:["shake","stir","pour","neat","on the rocks","last call","tab","cut off"]},
+  {s:"Real estate",v:["open house","cozy","foundation","closing","the view","lease","fixer-upper","curb appeal"]},
+  {s:"Auctioneering",v:["bid","going once","sold","the gavel","the paddle","reserve","lot","highest offer"]},
+  {s:"Barbering",v:["trim","shave","razor","lather","a little off the top","part","comb","sideburn"]},
+  {s:"Beekeeping",v:["hive","queen","sting","smoke","honey","swarm","comb","drone"]},
+  {s:"Car repair",v:["jack up","grease","spark","brakes","under the hood","tow","exhaust","worn tread"]},
+  {s:"Archery",v:["bow","quiver","nock","draw","release","bullseye","feather","miss"]},
+  {s:"Winemaking",v:["grape","crush","barrel","age","cork","vintage","breathe","sour"]}
+];
+/* famous stories to disguise: s = the answer, v = what must come through */
+var DISGUISES = [
+  {s:"Frozen",v:["two sisters","frozen hands","a man of snow","let it go"]},{s:"The Lion King",v:["the uncle","the stampede","a pig and a friend","the rock"]},
+  {s:"Finding Nemo",v:["a father","the wide sea","she forgets","a small fin"]},{s:"Toy Story",v:["they wake when he leaves","the cowboy","the space man","jealousy"]},
+  {s:"The Little Mermaid",v:["her voice","legs","a sea witch","the prince"]},{s:"Beauty and the Beast",v:["a library","the rose","a talking candlestick","temper"]},
+  {s:"Aladdin",v:["the lamp","three wishes","a flying rug","a street thief"]},{s:"Cinderella",v:["the shoe","midnight","a pumpkin","stepsisters"]},
+  {s:"Moana",v:["the ocean chose her","a stone heart","a tattooed demigod","one chicken"]},{s:"Ratatouille",v:["the rat","the hat","the hair","the critic"]},
+  {s:"Up",v:["balloons","an old man","a flying house","his wife"]},{s:"Shrek",v:["an ogre","the swamp","a donkey","she is one too"]},
+  {s:"Star Wars",v:["his father","the hand","a sword of light","a tiny green teacher"]},{s:"Harry Potter",v:["the scar","under the stairs","an owl","no nose"]},
+  {s:"Titanic",v:["the ship","the ice","the door had room","the drawing"]},{s:"Jaws",v:["the beach","the mayor","the boat's too small","teeth"]},
+  {s:"Jurassic Park",v:["the island","old bones","the fence fails","the water trembles"]},{s:"E.T.",v:["a glowing finger","home","the bicycle","candy"]},
+  {s:"The Lord of the Rings",v:["a ring","small hairy feet","the mountain","a very long walk"]},{s:"Batman",v:["his parents","the cave","a clown","a butler"]},
+  {s:"The Wizard of Oz",v:["the storm","the shoes","a coward","the man behind the curtain"]},{s:"Rocky",v:["the stairs","raw eggs","the meat","he loses"]},
+  {s:"Home Alone",v:["left behind","two thieves","paint cans","the scream"]},{s:"Ghostbusters",v:["four men","the backpacks","slime","a giant sweet"]},
+  {s:"The Matrix",v:["two pills","it's all a dream","long coats","dodging"]},{s:"Forrest Gump",v:["a bench","chocolates","running","shrimp"]},
+  {s:"Breaking Bad",v:["a teacher","the van","blue crystal","his hat"]},{s:"Game of Thrones",v:["dragons","a wedding","an iron chair","the bad ending"]},
+  {s:"Friends",v:["six of them","the coffee","the couch","were they on a break"]},{s:"Super Mario",v:["a plumber","mushrooms","the wrong castle","a turtle"]}
+];
+
 var pools = {
   references:REFERENCES.slice(), vocab:VOCAB.slice(), rhyme:RHYME.slice(),
   pop:POP.slice(), conceitbody:CONCEIT_BODY.slice(), conceitcharges:CONCEIT_CHARGES.slice(), conceitobjects:CONCEIT_OBJECTS.slice(), prologue:PROLOGUE.slice(), plots:PLOTS.slice(), names:NAMES.slice(), pcnames:PC_NAMES.slice(), pcobjects:PC_OBJECTS.slice(),
@@ -2422,7 +3015,47 @@ function showConceit(){
   hp.style.display = "none"; hp.innerHTML = "";
   $("conceitHelpBtn").style.display = (o && o.v) ? "" : "none";
 }
-function showRhyme(){ $("rhymePrompt").textContent = pick("rhyme") || "—"; }
+var rhymeCount = 1;
+function showRhyme(){
+  var ws = rhymeCount === 1 ? [pick("rhyme") || "—"] : pickNObj(pools.rhyme, rhymeCount);
+  $("rhymePrompt").innerHTML = ws.map(function(w){ return '<span style="display:block">'+esc(w)+'</span>'; }).join("");
+  $("rhymeNext").textContent = rhymeCount === 1 ? "Next word ↻" : "Next " + rhymeCount + " words ↻";
+}
+function renderRhymeCount(){
+  $("rhymeCount").innerHTML = [1,2,3,4,5].map(function(n){
+    return '<button class="chip'+(n === rhymeCount ? " on" : "")+'" data-n="'+n+'" aria-pressed="'+(n === rhymeCount)+'" style="min-width:44px;min-height:44px;font-size:15px">'+n+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#rhymeCount .chip"), function(b){
+    b.addEventListener("click", function(){ rhymeCount = +b.getAttribute("data-n"); renderRhymeCount(); showRhyme(); });
+  });
+}
+var deviceIdx = -1;
+function drawDeviceTry(){
+  var t = DEVICES[deviceIdx].t;
+  var ws = t === "two" ? pickNObj(pools.rhyme, 2) : [any(t === "who" ? pools.pcnames : pools.pcobjects)];
+  $("deviceTry").innerHTML = chipsHTML(ws.map(function(w){ return w.s || w; }), "target");
+}
+function goDevice(i){
+  deviceIdx = i;
+  var d = DEVICES[i];
+  $("deviceSelect").value = String(i);
+  $("deviceGroup").textContent = d.g;
+  $("deviceName").textContent = d.s;
+  $("deviceDef").textContent = d.d;
+  $("deviceEx").innerHTML = d.ex.map(function(x){ return '<span class="ex">'+esc(x)+'</span>'; }).join("");
+  drawDeviceTry();
+}
+function showDevice(){ goDevice((deviceIdx + 1) % DEVICES.length); }
+function fillDevices(){
+  var h = "", g = "";
+  DEVICES.forEach(function(d, i){
+    if(d.g !== g){ h += (g ? "</optgroup>" : "") + '<optgroup label="'+esc(d.g)+'">'; g = d.g; }
+    h += '<option value="'+i+'">'+(i + 1)+". "+esc(d.s)+'</option>';
+  });
+  $("deviceSelect").innerHTML = h + "</optgroup>";
+}
+$("deviceSelect").addEventListener("change", function(){ goDevice(+this.value); });
+$("deviceTryBtn").addEventListener("click", drawDeviceTry);
 var currentPrologue = null;
 function showPrologue(){
   var pr = pick("prologue");
@@ -2550,7 +3183,19 @@ var PRACTICE = [
   {t:"Prologue Breakdown", p:"", src:"prologue", n:1, label:"Your title",
    d:"Don't perform it — break it. What's a straight reference, what needs reframing, what's just a theme? Ten seconds, then check yourself against the cues."},
   {t:"Innuendo", p:"", src:"innuendo", n:4, label:"Your objects",
-   d:"Use each object's verb, not its shape. Never say the dirty word — let them finish it."}
+   d:"Use each object's verb, not its shape. Never say the dirty word — let them finish it."},
+  {t:"Double Meaning", row:"word", src:"twosense", redraw:"New words ↻",
+   d:"Each word means two things. Make one line that uses both meanings."},
+  {t:"One Verb, Two Objects", row:"word", src:"verbs", redraw:"New verbs ↻",
+   d:"Give each verb a real object, then a feeling. \"She stole my horse and my heart.\" Real first, feeling second."},
+  {t:"Flat Like a Table", row:"word", src:"property", redraw:"New pairing ↻",
+   d:"Name three true things about the object. Pin each one on the person."},
+  {t:"Borrow a Trade", row:"word", src:"trade", redraw:"New trade ↻",
+   d:"Woo someone for four lines using only this trade's words. Then threaten them the same way."},
+  {t:"Disguise It", row:"word", src:"disguise", redraw:"New story ↻",
+   d:"Tell it as if it were 1600. Four lines, and never say the name. Could a stranger guess it?"},
+  {t:"Device Roulette", row:"word", src:"roulette", redraw:"Spin again ↻",
+   d:"One device, one subject. Three lines, no stopping. Forgot how it works? Tap for the reminder."}
 ];
 
 var stepIdx = 0, stepSeen = [];
@@ -2580,11 +3225,20 @@ function helpBox(items){
         (o.v || []).map(function(w){ return '<span class="vword">'+esc(w)+'</span>'; }).join("") + '</div>';
     }).join("") + '</div>';
 }
+function helpLabel(src, open){
+  if(src === "prologue") return open ? "Hide cues" : "Show cues";
+  if(src === "roulette") return open ? "Hide reminder" : "How it works";
+  return open ? "Hide helper words" : "Helper words";
+}
 function drawStepWords(){
   var st = PRACTICE[stepIdx], html = "", extra = "", hasHelp = false;
 
   if(st.src === "refs"){
-    html = '<div class="wlabel">'+esc(st.label)+'</div>' + chipsHTML(pickNObj(pools.references, st.n), "target");
+    var rf = pickNObj(pools.references, st.n);
+    html = '<div class="wlabel">'+esc(st.label)+'</div>' + chipsHTML(rf, "target");
+    var rh = rf.filter(function(t){ return REF_HELP[t]; });
+    extra = helpBox(rh.map(function(t){ return {s:t, v:REF_HELP[t]}; }));
+    hasHelp = rh.length > 0;
   }
   else if(st.src === "words"){
     html = '<div class="wlabel">'+esc(st.label)+'</div>' + chipsHTML(pickNObj(pools.rhyme, st.n));
@@ -2627,18 +3281,55 @@ function drawStepWords(){
     extra = helpBox(ob.filter(function(x){ return x && x.v; }));
     hasHelp = extra.indexOf("vword") !== -1;
   }
+  else if(st.src === "twosense"){
+    html = pickNObj(TWOSENSE, 3).map(function(x){
+      return '<div style="margin-top:14px">'+chipsHTML([x.s], "target")+
+        '<div style="color:var(--ink-soft);font-size:16px;margin-top:2px">'+esc(x.v.join("  /  "))+'</div></div>';
+    }).join("");
+  }
+  else if(st.src === "verbs"){
+    html = '<div class="wlabel">Your verbs</div>' + chipsHTML(pickNObj(TWOVERBS, 3), "target");
+  }
+  else if(st.src === "property"){
+    var po = any(pools.conceitobjects), pw = any(pools.pcnames);
+    html = '<div class="wlabel">The person</div>' + chipsHTML([pw.s || pw], "target") +
+           '<div class="wlabel">Is like</div>' + chipsHTML([po.s || po]);
+    extra = helpBox(po.v ? [po] : []); hasHelp = !!po.v;
+  }
+  else if(st.src === "trade"){
+    var tr = any(TRADES);
+    html = '<div class="wlabel">Your trade</div>' + chipsHTML([tr.s], "target");
+    extra = helpBox([tr]); hasHelp = true;
+  }
+  else if(st.src === "disguise"){
+    var ds = any(DISGUISES);
+    html = '<div class="wlabel">Never say</div>' + chipsHTML([ds.s], "target");
+    extra = helpBox([ds]); hasHelp = true;
+  }
+  else if(st.src === "roulette"){
+    var dv = any(DEVICES), sb = dv.t === "two" ? pickNObj(pools.rhyme, 2) : [any(dv.t === "who" ? pools.pcnames : pools.pcobjects)];
+    html = '<div class="wlabel">Your device</div>' + chipsHTML([dv.s]) +
+           '<div class="wlabel">Use it on</div>' + chipsHTML(sb.map(function(x){ return x.s || x; }), "target");
+    extra = '<div id="stepHelpBox" class="card" style="display:none;margin-top:12px;padding:16px"><div class="def" style="margin-top:0">'+
+            esc(dv.d)+dv.ex.map(function(x){ return '<span class="ex">'+esc(x)+'</span>'; }).join("")+'</div></div>';
+    hasHelp = true;
+  }
 
   $("stepWords").innerHTML = html;
   $("stepExtra").innerHTML = extra;
   var hb = $("stepHelp");
   hb.style.display = hasHelp ? "" : "none";
-  hb.textContent = st.src === "prologue" ? "Show cues" : "Helper words";
+  hb.textContent = helpLabel(st.src, false);
 }
 function renderStepPills(){
-  $("stepPills").innerHTML = '<div class="pillrow">' + PRACTICE.map(function(s, i){
-    return '<button class="step'+(i === stepIdx ? " on" : stepSeen[i] ? " seen" : "")+'" data-i="'+i+
-           '" aria-label="Step '+(i+1)+': '+esc(s.t)+'">'+(i+1)+'</button>';
-  }).join("") + '</div>';
+  var row = function(name, want){
+    return '<div class="wlabel" style="margin:6px 0 4px">'+name+'</div><div class="pillrow">' + PRACTICE.map(function(s, i){
+      if((s.row || "") !== want) return "";
+      return '<button class="step'+(i === stepIdx ? " on" : stepSeen[i] ? " seen" : "")+'" data-i="'+i+
+             '" aria-label="Step '+(i+1)+': '+esc(s.t)+'">'+(i+1)+'</button>';
+    }).join("") + '</div>';
+  };
+  $("stepPills").innerHTML = '<div style="text-align:center">' + row("Basics", "") + row("Wordplay", "word") + '</div>';
   Array.prototype.forEach.call(document.querySelectorAll("#stepPills .step"), function(b){
     b.addEventListener("click", function(){ goStep(+b.getAttribute("data-i")); });
   });
@@ -2654,7 +3345,7 @@ function goStep(i){
   $("stepBack").disabled = stepIdx === 0;
   $("stepNext").disabled = stepIdx === PRACTICE.length - 1;
   $("stepNext").textContent = stepIdx === PRACTICE.length - 1 ? "Last step" : "Next step";
-  $("stepRedraw").textContent =
+  $("stepRedraw").textContent = st.redraw ? st.redraw :
     st.src === "become" ? "New pairing ↻" :
     st.src === "prologue" ? "New title ↻" :
     st.src === "innuendo" ? "New objects ↻" :
@@ -2670,9 +3361,7 @@ $("stepHelp").addEventListener("click", function(){
   var box = $("stepHelpBox"); if(!box) return;
   var open = box.style.display === "none";
   box.style.display = open ? "" : "none";
-  this.textContent = open
-    ? (PRACTICE[stepIdx].src === "prologue" ? "Hide cues" : "Hide helper words")
-    : (PRACTICE[stepIdx].src === "prologue" ? "Show cues" : "Helper words");
+  this.textContent = helpLabel(PRACTICE[stepIdx].src, open);
 });
 
 
@@ -2727,6 +3416,7 @@ document.querySelectorAll("[data-next]").forEach(function(b){
     else if(n==="characters")showCharacter();
     else if(n==="world")showWorld();
     else if(n==="myth")showMyth();
+    else if(n==="devices")showDevice();
   });
 });
 
@@ -2761,7 +3451,7 @@ document.querySelectorAll("[data-add]").forEach(function(b){
 });
 
 /* ---- init ---- */
-showRef(); showPop(); showConceit(); showVocab(); showRhyme(); showPrologue(); showPlot(); showName(); showCharge(); goStep(0); showScene(); showCharacter(); showWorld(); showMyth();
+showRef(); showPop(); showConceit(); showVocab(); renderRhymeCount(); showRhyme(); fillDevices(); showDevice(); showPrologue(); showPlot(); showName(); showCharge(); goStep(0); showScene(); showCharacter(); showWorld(); showMyth();
 
 })();
 </script>

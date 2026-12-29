@@ -12,13 +12,14 @@ you hit Next. No scoring, no tracking, no accounts.
 
 | Tab | Pool | What it hands you |
 | --- | --- | --- |
-| References | 401 | A category to weave into verse |
+| References | 401 | A category to weave into verse (in Practice, each has 10 helper words) |
 | Pop Culture | 1,345 | A movie, show, celebrity, or band |
 | Praise / Curse | 147 | A target to praise or curse + 10 words |
 | Become | 30 × 206 | Body part + object, said four ways |
-| Prologue | 298 | A fake play title, opening cues, + 10 references |
-| Rhyme | 624 | A word to rhyme against |
-| Practice | 8 steps | Numbered drills: reference, praise/curse, become, three rhyme schemes, prologue breakdown, innuendo |
+| Wordplay | 30 | A wordplay or poetry device: what it is, examples, and a subject to try it on |
+| Prologue | 342 | A fake play title, opening cues, + 10 references |
+| Rhyme | 624 | One to five words to rhyme against |
+| Practice | 14 steps | Numbered drills. Basics: reference, praise/curse, become, three rhyme schemes, prologue breakdown, innuendo. Wordplay: double meaning, one verb two objects, flat like a table, borrow a trade, disguise it, device roulette |
 | Scenes | 150 | A scene to perform + 10 themed words |
 | Characters | 201 | A character + comedic angle + 10 words |
 | World | 70 / 1,400 | A world to step into + 20 references |
